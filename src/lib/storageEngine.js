@@ -67,6 +67,23 @@ function uploadBinaryWithProgress(url, blobOrFile, headers = {}, onProgress = nu
 
 async function uploadToSupabaseStorageWithProgress(storagePath, blobOrFile, contentType, onProgress) {
   const cleanPath = storagePath.replace(/^\/+/, '');
+
+  // Compatibilidad tanto con nuevas Publishable Keys (sb_publishable_...) como con Legacy anon JWT (eyJ...)
+  if (!SUPABASE_ANON_KEY.startsWith('eyJ')) {
+    if (typeof onProgress === 'function') onProgress(0.35);
+    const { error } = await supabase.storage.from(BUCKET_NAME).upload(cleanPath, blobOrFile, {
+      contentType: contentType || 'application/octet-stream',
+      upsert: true
+    });
+    if (error) throw new Error(error.message || 'Error subiendo imagen a Supabase Storage');
+    if (typeof onProgress === 'function') onProgress(1);
+    const { data } = supabase.storage.from(BUCKET_NAME).getPublicUrl(cleanPath);
+    return {
+      path: cleanPath,
+      url: data.publicUrl
+    };
+  }
+
   const endpoint = `${SUPABASE_URL}/storage/v1/object/${BUCKET_NAME}/${cleanPath}`;
   await uploadBinaryWithProgress(
     endpoint,

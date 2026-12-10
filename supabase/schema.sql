@@ -214,6 +214,14 @@ create policy "Comments public insert" on public.fiesta_comments for insert with
 drop policy if exists "Comments public delete" on public.fiesta_comments;
 create policy "Comments public delete" on public.fiesta_comments for delete using (true);
 
+-- Permisos explícitos para roles públicos del Data API
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.fiesta_guests to anon, authenticated;
+grant select, insert, update, delete on public.fiesta_photos to anon, authenticated;
+grant select, insert, update, delete on public.fiesta_likes to anon, authenticated;
+grant select, insert, update, delete on public.fiesta_comments to anon, authenticated;
+grant execute on function public.delete_own_fiesta_photo(uuid, text) to anon, authenticated;
+
 -- 10. Activar Realtime para actualización automática en celulares y Modo TV
 do $$
 begin

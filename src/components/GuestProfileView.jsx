@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Heart, MessageCircle, Trash2, Camera } from 'lucide-react';
+import { Heart, MessageCircle, Trash2, Camera, Wine } from 'lucide-react';
 import WelcomeFormCard from './WelcomeFormCard.jsx';
 
 export default function GuestProfileView({
@@ -50,31 +50,31 @@ export default function GuestProfileView({
         onSaveIdentity={onSaveIdentity}
       />
 
-      {/* Resumen estilo 01:00 del video */}
-      <div className="bg-white rounded-3xl p-5 shadow-sm border border-[#8B0D14]/15 text-center space-y-2">
-        <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-[#1E3F20] text-amber-200">
-          🪑 Tu Mesa
+      {/* Resumen de Mesa en cristal biselado dorado */}
+      <div className="glass-bevel-gold rounded-3xl p-6 text-center space-y-3">
+        <span className="badge-glass-gala inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] px-3 py-1 rounded-full">
+          <Wine className="w-3.5 h-3.5 text-[#F8E8B8]" />
+          <span>Tu Mesa</span>
         </span>
-        <h2 className="font-script italic text-2xl sm:text-3xl font-bold text-[#8B0D14]">
+        <h2 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
           {guestSession?.mesaName || 'Sin mesa asignada'}
         </h2>
-        <div className="flex items-center justify-center gap-4 text-xs sm:text-sm font-bold pt-1">
-          <span className="inline-flex items-center gap-1 text-red-700">
-            <Heart className="w-4 h-4 fill-red-600 text-red-600" />
-            {totalLikes} {totalLikes === 1 ? 'like recibido' : 'likes recibidos'}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs sm:text-sm font-semibold pt-1">
+          <span className="glass-subpanel inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-rose-200">
+            <Heart className="w-4 h-4 fill-rose-400 text-rose-400" />
+            <span>{totalLikes} {totalLikes === 1 ? 'like recibido' : 'likes recibidos'}</span>
           </span>
-          <span className="text-stone-400">•</span>
-          <span className="text-stone-700">
-            {myPhotos.length} de {maxQuota} fotos subidas
+          <span className="glass-subpanel inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-stone-200">
+            <span>{myPhotos.length} de {maxQuota} fotos publicadas</span>
           </span>
         </div>
 
         {myPhotos.length > 1 && (
-          <div className="pt-2">
+          <div className="pt-2 flex justify-center">
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="text-xs font-semibold rounded-xl px-3 py-2 bg-stone-50 border border-stone-200 text-stone-700 outline-none"
+              className="select-glass text-xs font-semibold rounded-xl px-3.5 py-2"
             >
               <option value="likes">Con más likes arriba</option>
               <option value="recent">Más recientes arriba</option>
@@ -84,49 +84,48 @@ export default function GuestProfileView({
       </div>
 
       {myPhotos.length === 0 ? (
-        <div className="bg-white rounded-3xl p-7 text-center border border-stone-200 space-y-3">
-          <p className="text-sm text-stone-600">
-            Todavía no has subido fotos desde este celular.
+        <div className="glass-bevel rounded-3xl p-8 text-center space-y-3.5">
+          <p className="text-sm text-stone-300">
+            Todavía no has publicado fotografías desde este dispositivo.
           </p>
           <button
             type="button"
             onClick={onGoUpload}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow inline-flex items-center gap-2"
-            style={{ background: 'linear-gradient(90deg, #8B0D14, #C8161D)' }}
+            className="btn-glass-crimson px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center gap-2"
           >
             <Camera className="w-4 h-4" />
-            <span>Subir mi primera foto</span>
+            <span>Subir mi primera fotografía</span>
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3">
           {myPhotos.map((photo) => (
             <div
               key={photo.id}
               onClick={() => onOpenPhoto(photo.id, myPhotos)}
-              className="relative aspect-square rounded-2xl overflow-hidden bg-stone-200 cursor-pointer group"
+              className="photo-bevel-frame relative aspect-square !rounded-2xl cursor-pointer group"
             >
               <img
                 src={photo.thumb_url || photo.original_url}
                 alt={photo.caption || 'Mi foto'}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />
               <button
                 type="button"
                 disabled={deletingId === photo.id}
                 onClick={(e) => handleConfirmDelete(e, photo)}
                 title="Eliminar mi foto"
-                className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/65 hover:bg-red-700 text-white flex items-center justify-center transition"
+                className="absolute top-1.5 right-1.5 z-10 w-7 h-7 rounded-full backdrop-blur-md bg-black/55 hover:bg-red-600 border border-white/25 text-white flex items-center justify-center transition"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
-              <div className="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/80 to-transparent text-white text-xs font-bold flex items-center justify-between">
-                <span className="inline-flex items-center gap-0.5">
+              <div className="absolute inset-x-0 bottom-0 z-10 p-2 bg-gradient-to-t from-black/85 to-transparent text-white text-xs font-bold flex items-center justify-between">
+                <span className="inline-flex items-center gap-1">
                   <MessageCircle className="w-3.5 h-3.5" />
                   {photo.comments_count || 0}
                 </span>
-                <span className="inline-flex items-center gap-0.5">
-                  <Heart className="w-3.5 h-3.5 fill-red-500 text-red-500" />
+                <span className="inline-flex items-center gap-1">
+                  <Heart className="w-3.5 h-3.5 fill-rose-400 text-rose-400" />
                   {photo.likes_count || 0}
                 </span>
               </div>

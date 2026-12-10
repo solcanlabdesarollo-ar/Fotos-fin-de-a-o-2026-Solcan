@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Heart, MessageCircle, Camera, Sparkles, Trophy, Clock } from 'lucide-react';
+import { Heart, MessageCircle, Camera, Sparkles, Clock, Crown, Wine } from 'lucide-react';
 import { clusterPhotosByMoment, formatTimeShort } from '../lib/momentCluster.js';
 
 export default function SharedAlbumView({
@@ -46,19 +46,19 @@ export default function SharedAlbumView({
   }, [mesas, photos]);
 
   return (
-    <div className="space-y-3.5 pb-28">
-      {/* Controles de Filtro por Nombre de Mesa y Ordenamiento (idénticos al video + Momentos) */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
-        <div className="grid grid-cols-2 gap-2 flex-1">
+    <div className="space-y-4 pb-28">
+      {/* Barra de controles en cristal biselado */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 justify-between">
+        <div className="grid grid-cols-2 gap-2.5 flex-1">
           <select
             value={mesaFilter}
             onChange={(e) => onChangeMesaFilter(e.target.value)}
             aria-label="Filtrar por mesa"
-            className="w-full text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 bg-white border border-[#8B0D14]/20 text-stone-800 shadow-sm focus:border-[#8B0D14] outline-none"
+            className="select-glass w-full text-xs sm:text-sm font-semibold rounded-2xl px-3.5 py-2.5"
           >
             {allMesasOptions.map((m) => (
               <option key={m} value={m}>
-                {m === 'Todas' ? `🪑 Todas las mesas (${photos.length})` : `🪑 ${m}`}
+                {m === 'Todas' ? `Todas las mesas (${photos.length})` : `Mesa · ${m}`}
               </option>
             ))}
           </select>
@@ -67,12 +67,12 @@ export default function SharedAlbumView({
             value={sortMode}
             onChange={(e) => onChangeSortMode(e.target.value)}
             aria-label="Ordenar fotos"
-            className="w-full text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 bg-white border border-[#8B0D14]/20 text-stone-800 shadow-sm focus:border-[#8B0D14] outline-none"
+            className="select-glass w-full text-xs sm:text-sm font-semibold rounded-2xl px-3.5 py-2.5"
           >
-            <option value="recent">🕒 Más recientes arriba</option>
-            <option value="likes">❤️ Con más likes arriba 🏆</option>
-            <option value="comments">💬 Más comentadas arriba</option>
-            <option value="moments">🥂 Por momentos (Perspectivas)</option>
+            <option value="recent">Más recientes</option>
+            <option value="likes">Más votadas (Podio)</option>
+            <option value="comments">Más comentadas</option>
+            <option value="moments">Por momentos de la noche</option>
           </select>
         </div>
 
@@ -80,41 +80,37 @@ export default function SharedAlbumView({
           <button
             type="button"
             onClick={onOpenCollage}
-            className="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#1E3F20] text-amber-200 border border-[#D4A843] shadow-sm inline-flex items-center justify-center gap-1.5 hover:bg-[#163018] transition shrink-0"
+            className="btn-glass-gold px-4 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Crear Postal Collage</span>
+            <Sparkles className="w-3.5 h-3.5 text-[#F8E8B8]" />
+            <span>Postal Collage HD</span>
           </button>
         )}
       </div>
 
-      {/* Estado vacío cuando aún no hay fotos */}
+      {/* Estado vacío de cristal biselado champagne */}
       {filteredAndSorted.length === 0 && (
-        <div className="bg-white rounded-3xl p-8 text-center shadow-sm border border-[#8B0D14]/10 space-y-4 my-4">
-          <div className="w-16 h-16 mx-auto rounded-full bg-[#FCF6F5] border-2 border-[#D4A843] flex items-center justify-center text-2xl">
-            🎄
+        <div className="glass-bevel-gold rounded-3xl p-8 sm:p-11 text-center space-y-4 my-4 animate-pop">
+          <div className="w-16 h-16 mx-auto rounded-2xl btn-glass-gold flex items-center justify-center">
+            <Sparkles className="w-7 h-7 text-[#F8E8B8]" />
           </div>
-          <div className="space-y-1 max-w-sm mx-auto">
-            <h3 className="font-script italic text-2xl font-bold text-[#8B0D14]">
+          <div className="space-y-1.5 max-w-sm mx-auto">
+            <h3 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
               {mesaFilter === 'Todas'
-                ? '¡Estrena el álbum de la fiesta!'
-                : `Aún no hay fotos de "${mesaFilter}"`}
+                ? 'Inaugura el álbum de esta noche'
+                : `Aún no hay recuerdos de "${mesaFilter}"`}
             </h3>
-            <p className="text-xs sm:text-sm text-stone-600">
-              Abre tu cámara o elige fotos de tu galería en calidad 100% original para compartir la perspectiva de tu mesa.
+            <p className="text-xs sm:text-sm text-stone-300/85 leading-relaxed">
+              Captura un momento con tu cámara o elige fotografías de tu galería en calidad 100% original para compartir la mirada de tu mesa.
             </p>
           </div>
           <button
             type="button"
             onClick={onGoUpload}
-            className="px-5 py-3 rounded-xl text-sm font-bold text-white shadow-md inline-flex items-center gap-2 transition active:scale-95"
-            style={{
-              background: 'linear-gradient(90deg, #8B0D14, #C8161D)',
-              borderBottom: '3px solid #D4A843'
-            }}
+            className="btn-glass-crimson px-6 py-3 rounded-2xl text-sm font-bold inline-flex items-center gap-2"
           >
             <Camera className="w-4 h-4" />
-            <span>Subir la primera foto</span>
+            <span>Publicar la primera fotografía</span>
           </button>
         </div>
       )}
@@ -125,26 +121,27 @@ export default function SharedAlbumView({
           {momentClusters.map((cluster) => (
             <section
               key={cluster.id}
-              className="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-[#8B0D14]/15 space-y-3"
+              className="glass-bevel rounded-3xl p-4 sm:p-5 space-y-3.5"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[#1E3F20] text-amber-200">
-                    <Clock className="w-3.5 h-3.5" />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="badge-glass-gala inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full">
+                    <Clock className="w-3.5 h-3.5 text-[#F8E8B8]" />
                     {cluster.timeLabel}
                   </span>
-                  <span className="text-xs font-semibold text-stone-600">
-                    {cluster.photos.length} {cluster.photos.length === 1 ? 'foto' : 'perspectivas'}
+                  <span className="text-xs font-semibold text-stone-300">
+                    {cluster.photos.length} {cluster.photos.length === 1 ? 'fotografía' : 'perspectivas'}
                   </span>
                 </div>
                 {cluster.mesasCount > 1 && (
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-900 border border-[#D4A843]">
-                    🥂 {cluster.mesasCount} mesas al mismo tiempo
+                  <span className="badge-glass-gala text-xs font-semibold px-3 py-1 rounded-full inline-flex items-center gap-1.5">
+                    <Wine className="w-3.5 h-3.5 text-[#F8E8B8]" />
+                    <span>{cluster.mesasCount} mesas simultáneas</span>
                   </span>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                 {cluster.photos.map((photo) => (
                   <PhotoGridCard
                     key={photo.id}
@@ -163,15 +160,15 @@ export default function SharedAlbumView({
         </div>
       )}
 
-      {/* Vista principal: Cuadrícula vertical 2 columnas en móvil (idéntica al video) */}
+      {/* Vista principal: Mosaico de marcos de cristal biselado */}
       {sortMode !== 'moments' && filteredAndSorted.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {filteredAndSorted.map((photo, index) => {
             let rankBadge = null;
             if (sortMode === 'likes' && (photo.likes_count || 0) > 0) {
-              if (index === 0) rankBadge = '🏆 #1';
-              else if (index === 1) rankBadge = '🥈 #2';
-              else if (index === 2) rankBadge = '🥉 #3';
+              if (index === 0) rankBadge = '#1';
+              else if (index === 1) rankBadge = '#2';
+              else if (index === 2) rankBadge = '#3';
             }
             return (
               <PhotoGridCard
@@ -196,64 +193,64 @@ function PhotoGridCard({ photo, rankBadge, onOpen, onToggleLike }) {
   return (
     <article
       onClick={onOpen}
-      className="relative rounded-2xl overflow-hidden bg-stone-200 aspect-[3/4] shadow-sm cursor-pointer group select-none"
+      className="photo-bevel-frame aspect-[3/4] cursor-pointer group select-none"
     >
       <img
         src={photo.thumb_url || photo.original_url}
         alt={photo.caption || `Foto de ${photo.author_name}`}
         loading="lazy"
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
       />
 
-      {/* Insignia del Nombre de la Mesa */}
-      <div className="absolute top-2 left-2 right-2 flex items-start justify-between gap-1 pointer-events-none">
-        <span
-          className="text-xs font-semibold px-2 py-0.5 rounded-full text-white shadow truncate max-w-[80%]"
-          style={{
-            background: 'rgba(30, 63, 32, 0.88)',
-            border: '1px solid rgba(212, 168, 67, 0.65)'
-          }}
-        >
-          🪑 {photo.mesa_name}
+      {/* Insignia de Mesa en vidrio ahumado biselado */}
+      <div className="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-start justify-between gap-1.5 pointer-events-none">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full text-stone-100 backdrop-blur-md bg-black/45 border border-white/25 border-t-white/45 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.35),0_4px_12px_rgba(0,0,0,0.45)] truncate max-w-[78%]">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#F8E8B8] shrink-0" />
+          <span className="truncate">{photo.mesa_name}</span>
         </span>
 
         {rankBadge && (
-          <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-[#FFD452] text-stone-950 shadow shrink-0">
-            {rankBadge}
+          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gradient-to-b from-[#FFF0BE] to-[#D4A843] text-[#2A0609] border border-white/70 shadow-md shrink-0">
+            <Crown className="w-3 h-3" />
+            <span>{rankBadge}</span>
           </span>
         )}
       </div>
 
-      {/* Degradado inferior con Me Gusta, Comentarios y Autor */}
-      <div className="absolute inset-x-0 bottom-0 pt-10 pb-2.5 px-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent text-white">
+      {/* Barra inferior esmerilada con Me gusta, Comentarios y Hora */}
+      <div className="absolute inset-x-0 bottom-0 z-10 pt-12 pb-2.5 px-2.5 bg-gradient-to-t from-black/90 via-black/45 to-transparent text-white">
         {photo.caption && (
-          <p className="text-xs text-stone-100 line-clamp-1 mb-1 opacity-95">
+          <p className="text-xs text-stone-100/95 line-clamp-1 mb-1.5 font-medium drop-shadow">
             {photo.caption}
           </p>
         )}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3 text-xs font-bold">
+          <div className="flex items-center gap-1.5 text-xs font-bold">
             <button
               type="button"
               onClick={onToggleLike}
               aria-label="Dar Me gusta"
-              className="inline-flex items-center gap-1 hover:scale-110 active:scale-90 transition"
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full backdrop-blur-md border transition active:scale-90 ${
+                photo.liked_by_me
+                  ? 'bg-red-600/35 border-red-300/50 text-white shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.4)]'
+                  : 'bg-white/12 hover:bg-white/20 border-white/20 border-t-white/40 text-white'
+              }`}
             >
               <Heart
-                className={`w-4 h-4 ${
-                  photo.liked_by_me ? 'fill-red-500 text-red-500' : 'text-white'
+                className={`w-3.5 h-3.5 ${
+                  photo.liked_by_me ? 'fill-rose-400 text-rose-400' : 'text-white'
                 }`}
               />
               <span>{photo.likes_count || 0}</span>
             </button>
 
-            <span className="inline-flex items-center gap-1">
-              <MessageCircle className="w-4 h-4" />
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/35 backdrop-blur-md border border-white/15 text-stone-200">
+              <MessageCircle className="w-3.5 h-3.5" />
               <span>{photo.comments_count || 0}</span>
             </span>
           </div>
 
-          <span className="text-xs text-amber-200/90 font-medium truncate">
+          <span className="text-[11px] text-[#F8E8B8]/90 font-medium truncate drop-shadow">
             {formatTimeShort(photo.taken_at || photo.created_at)}
           </span>
         </div>

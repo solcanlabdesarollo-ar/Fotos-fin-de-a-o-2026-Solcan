@@ -7,7 +7,8 @@ import {
   Trash2,
   ChevronLeft,
   ChevronRight,
-  Send
+  Send,
+  Wine
 } from 'lucide-react';
 import { formatFileSize } from '../lib/imagePipeline.js';
 import { formatTimeShort } from '../lib/momentCluster.js';
@@ -94,35 +95,36 @@ export default function PhotoLightbox({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/95 text-white flex flex-col justify-between p-3 sm:p-5 animate-pop">
-      {/* Barra superior idéntica al segundo 00:14 del video */}
-      <div className="flex items-center justify-between gap-2 z-20">
-        <span className="text-xs sm:text-sm font-bold text-stone-200 px-2.5 py-1 rounded-full bg-white/10">
+    <div className="fixed inset-0 z-50 bg-[#070305]/90 backdrop-blur-2xl text-white flex flex-col justify-between p-3 sm:p-5 animate-pop">
+      {/* Barra superior en cristal biselado */}
+      <div className="flex items-center justify-between gap-2 z-20 max-w-5xl w-full mx-auto">
+        <span className="btn-glass-crystal text-xs sm:text-sm font-bold text-stone-100 px-3.5 py-1.5 rounded-full">
           {currentIndex >= 0 ? `${currentIndex + 1} / ${photoList.length}` : '1 / 1'}
         </span>
 
-        <span className="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-[#1E3F20] text-amber-200 border border-[#D4A843] truncate max-w-[55%]">
-          🪑 {photo.mesa_name}
+        <span className="badge-glass-gala inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full truncate max-w-[55%]">
+          <Wine className="w-3.5 h-3.5 text-[#F8E8B8] shrink-0" />
+          <span className="truncate">{photo.mesa_name}</span>
         </span>
 
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar"
-          className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition"
+          className="btn-glass-crystal w-10 h-10 rounded-full flex items-center justify-center"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      {/* Área central: carga el archivo 100% ORIGINAL sin pérdida */}
-      <div className="relative flex-1 min-h-0 flex items-center justify-center my-2">
+      {/* Escenario central con archivo 100% original */}
+      <div className="relative flex-1 min-h-0 flex items-center justify-center my-2.5">
         {hasPrev && (
           <button
             type="button"
             onClick={() => onSelectPhotoId(photoList[currentIndex - 1].id)}
             aria-label="Foto anterior"
-            className="absolute left-1 sm:left-4 z-20 w-10 h-10 rounded-full bg-black/55 hover:bg-black/80 border border-white/20 flex items-center justify-center"
+            className="btn-glass-crystal absolute left-1 sm:left-4 z-20 w-11 h-11 rounded-full flex items-center justify-center"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
@@ -131,7 +133,7 @@ export default function PhotoLightbox({
         <img
           src={photo.original_url}
           alt={photo.caption || `Foto de ${photo.author_name}`}
-          className="max-h-full max-w-full object-contain rounded-xl shadow-2xl"
+          className="max-h-full max-w-full object-contain rounded-2xl ring-1 ring-white/25 shadow-[0_26px_70px_rgba(0,0,0,0.88)]"
         />
 
         {hasNext && (
@@ -139,27 +141,31 @@ export default function PhotoLightbox({
             type="button"
             onClick={() => onSelectPhotoId(photoList[currentIndex + 1].id)}
             aria-label="Siguiente foto"
-            className="absolute right-14 sm:right-20 z-20 w-10 h-10 rounded-full bg-black/55 hover:bg-black/80 border border-white/20 flex items-center justify-center"
+            className="btn-glass-crystal absolute right-16 sm:right-20 z-20 w-11 h-11 rounded-full flex items-center justify-center"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
         )}
 
-        {/* Columna derecha de acciones estilo Reels/TikTok como en el video (01:18) */}
-        <div className="absolute right-1.5 sm:right-4 bottom-3 z-20 flex flex-col items-center gap-4">
+        {/* Orbes laterales de acción en vidrio biselado glossy */}
+        <div className="absolute right-1.5 sm:right-4 bottom-3 z-20 flex flex-col items-center gap-3.5">
           <button
             type="button"
             onClick={() => onToggleLike(photo)}
             className="flex flex-col items-center gap-1 active:scale-90 transition"
           >
-            <span className="w-11 h-11 rounded-full bg-black/65 border border-white/20 flex items-center justify-center shadow-lg">
+            <span
+              className={`w-11 h-11 rounded-full flex items-center justify-center ${
+                photo.liked_by_me ? 'btn-glass-crimson' : 'btn-glass-crystal'
+              }`}
+            >
               <Heart
-                className={`w-6 h-6 ${
-                  photo.liked_by_me ? 'fill-red-500 text-red-500' : 'text-white'
+                className={`w-5 h-5 ${
+                  photo.liked_by_me ? 'fill-white text-white' : 'text-white'
                 }`}
               />
             </span>
-            <span className="text-xs font-extrabold">{photo.likes_count || 0}</span>
+            <span className="text-xs font-bold drop-shadow">{photo.likes_count || 0}</span>
           </button>
 
           <button
@@ -167,10 +173,10 @@ export default function PhotoLightbox({
             onClick={() => setShowComments((v) => !v)}
             className="flex flex-col items-center gap-1 active:scale-90 transition"
           >
-            <span className="w-11 h-11 rounded-full bg-black/65 border border-white/20 flex items-center justify-center shadow-lg">
-              <MessageCircle className="w-6 h-6" />
+            <span className="btn-glass-crystal w-11 h-11 rounded-full flex items-center justify-center">
+              <MessageCircle className="w-5 h-5" />
             </span>
-            <span className="text-xs font-extrabold">{photo.comments_count || 0}</span>
+            <span className="text-xs font-bold drop-shadow">{photo.comments_count || 0}</span>
           </button>
 
           <button
@@ -180,10 +186,10 @@ export default function PhotoLightbox({
             title="Descargar archivo original sin pérdida"
             className="flex flex-col items-center gap-1 active:scale-90 transition"
           >
-            <span className="w-11 h-11 rounded-full bg-black/65 border border-[#D4A843]/70 flex items-center justify-center shadow-lg">
-              <Download className="w-5 h-5 text-amber-300" />
+            <span className="btn-glass-gold w-11 h-11 rounded-full flex items-center justify-center">
+              <Download className="w-5 h-5 text-[#F8E8B8]" />
             </span>
-            <span className="text-xs font-bold text-amber-200">
+            <span className="text-[11px] font-bold text-[#F8E8B8] drop-shadow">
               {downloading ? '...' : 'Original'}
             </span>
           </button>
@@ -195,7 +201,7 @@ export default function PhotoLightbox({
               title="Eliminar foto"
               className="flex flex-col items-center gap-1 active:scale-90 transition"
             >
-              <span className="w-10 h-10 rounded-full bg-red-900/80 border border-red-400/40 flex items-center justify-center shadow-lg">
+              <span className="w-10 h-10 rounded-full backdrop-blur-md bg-red-950/75 hover:bg-red-800/80 border border-red-300/40 shadow-lg flex items-center justify-center">
                 <Trash2 className="w-4 h-4 text-red-200" />
               </span>
             </button>
@@ -203,58 +209,63 @@ export default function PhotoLightbox({
         </div>
       </div>
 
-      {/* Pie con Mesa, Descripción y Metadatos reales */}
-      <div className="flex items-end justify-between gap-3 pt-1 z-20 max-w-3xl w-full mx-auto">
+      {/* Cápsula inferior con Mesa, Descripción y Metadatos */}
+      <div className="glass-bevel rounded-2xl px-4 py-3 flex items-center justify-between gap-3 z-20 max-w-3xl w-full mx-auto">
         <div className="min-w-0 space-y-0.5">
-          <p className="text-sm sm:text-base font-bold text-amber-300 truncate">
-            🪑 {photo.mesa_name}
+          <p className="text-sm sm:text-base font-bold text-[#F8E8B8] truncate">
+            {photo.mesa_name}
           </p>
           {photo.caption && (
-            <p className="text-xs sm:text-sm text-stone-200 leading-snug">{photo.caption}</p>
+            <p className="text-xs sm:text-sm text-stone-100 leading-snug">{photo.caption}</p>
           )}
-          <p className="text-xs text-stone-400">
+          <p className="text-[11px] text-stone-300/75">
             {formatTimeShort(photo.taken_at || photo.created_at)}
             {photo.width > 0 ? ` · ${photo.width}×${photo.height}px` : ''}
             {photo.file_size_bytes > 0 ? ` · ${formatFileSize(photo.file_size_bytes)} (Original)` : ''}
           </p>
         </div>
 
-        <div className="w-10 h-10 rounded-full bg-[#8B0D14] border-2 border-[#D4A843] flex items-center justify-center text-sm font-extrabold shrink-0">
+        <div className="btn-glass-crimson w-10 h-10 rounded-full flex items-center justify-center text-sm font-extrabold shrink-0">
           {(photo.mesa_name || 'M').charAt(0).toUpperCase()}
         </div>
       </div>
 
-      {/* Cajón deslizable de Comentarios */}
+      {/* Cajón deslizable de Comentarios en cristal esmerilado biselado */}
       {showComments && (
-        <div className="fixed inset-x-0 bottom-0 z-30 bg-white text-stone-900 rounded-t-3xl p-4 sm:p-5 max-h-[65vh] flex flex-col shadow-2xl max-w-xl mx-auto animate-pop">
-          <div className="flex items-center justify-between border-b border-stone-200 pb-2.5 mb-3">
-            <h4 className="text-sm font-extrabold text-[#8B0D14]">
+        <div
+          className="fixed inset-x-0 bottom-0 z-30 glass-bevel-gold rounded-t-3xl p-4 sm:p-5 max-h-[68vh] flex flex-col max-w-xl mx-auto animate-pop"
+          style={{
+            background: 'linear-gradient(160deg, rgba(28, 11, 16, 0.92) 0%, rgba(12, 5, 9, 0.96) 100%)'
+          }}
+        >
+          <div className="flex items-center justify-between border-b border-white/12 pb-3 mb-3">
+            <h4 className="text-sm font-bold text-[#F8E8B8] tracking-wide">
               Comentarios ({photo.comments?.length || 0})
             </h4>
             <button
               type="button"
               onClick={() => setShowComments(false)}
-              className="text-xs font-bold text-stone-500 px-2 py-1"
+              className="btn-glass-crystal text-xs font-semibold px-3 py-1 rounded-full"
             >
-              Cerrar ✕
+              Cerrar
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3">
-            {(!photo.comments || photo.comments.length === 0) ? (
-              <p className="text-xs text-stone-500 text-center py-6">
-                Sé el primero en dejar un comentario en esta foto 🎄
+          <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3.5">
+            {!photo.comments || photo.comments.length === 0 ? (
+              <p className="text-xs text-stone-300/75 text-center py-8">
+                Sé el primero en dejar un mensaje en este recuerdo.
               </p>
             ) : (
               photo.comments.map((c) => (
-                <div key={c.id} className="bg-stone-50 rounded-2xl px-3 py-2 text-xs space-y-0.5">
+                <div key={c.id} className="glass-subpanel rounded-2xl px-3.5 py-2.5 text-xs space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#0F256E]">
-                      🪑 {c.mesa_name || c.author_name}
+                    <span className="font-bold text-[#F8E8B8]">
+                      {c.mesa_name || c.author_name}
                     </span>
-                    <span className="text-stone-400">{formatTimeShort(c.created_at)}</span>
+                    <span className="text-stone-400 text-[11px]">{formatTimeShort(c.created_at)}</span>
                   </div>
-                  <p className="text-stone-800">{c.body}</p>
+                  <p className="text-stone-100 leading-relaxed">{c.body}</p>
                 </div>
               ))
             )}
@@ -271,12 +282,12 @@ export default function PhotoLightbox({
                   ? `Comentar desde ${guestSession.mesaName}...`
                   : 'Escribe un comentario...'
               }
-              className="flex-1 text-base px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:border-[#8B0D14] outline-none"
+              className="input-glass flex-1 text-base px-4 py-2.5 rounded-2xl"
             />
             <button
               type="submit"
               disabled={sendingComment || !commentText.trim()}
-              className="px-4 py-2 rounded-xl text-white font-bold bg-[#8B0D14] disabled:opacity-50 flex items-center justify-center"
+              className="btn-glass-crimson px-4 py-2.5 rounded-2xl font-bold disabled:opacity-50 flex items-center justify-center"
             >
               <Send className="w-4 h-4" />
             </button>

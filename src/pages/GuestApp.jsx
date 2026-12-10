@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Tv, Shield } from 'lucide-react';
+import { Tv, Shield, Sparkles } from 'lucide-react';
 import { loadGuestSession, saveGuestSession } from '../lib/guestSession.js';
 import {
   fetchAlbumState,
@@ -80,7 +80,6 @@ export default function GuestApp({ onNavigate }) {
   };
 
   const handleToggleLike = async (photo) => {
-    // Actualización optimista inmediata en la interfaz móvil
     const wasLiked = Boolean(photo.liked_by_me);
     setPhotos((prev) =>
       prev.map((p) =>
@@ -131,65 +130,61 @@ export default function GuestApp({ onNavigate }) {
 
   const headerTitle =
     activeTab === 'upload'
-      ? 'Subir fotos'
+      ? 'Subir Fotografías'
       : activeTab === 'profile'
-        ? 'Mis fotos'
-        : 'Álbum Compartido';
+        ? 'Mis Recuerdos'
+        : 'Álbum de Gala';
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Encabezado festivo Solcan Lab */}
-      <header
-        className="sticky top-0 z-20 shadow-md border-b-2 border-[#D4A843]"
-        style={{
-          background: 'linear-gradient(90deg, #5E070C 0%, #8B0D14 50%, #5E070C 100%)'
-        }}
-      >
-        <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2 text-white">
+    <div className="gala-shell min-h-screen flex flex-col">
+      {/* Encabezado de cristal biselado translúcido */}
+      <header className="glass-header sticky top-0 z-30">
+        <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setActiveTab('gallery')}
-            className="flex items-center gap-2 text-left"
+            className="flex items-center gap-2.5 text-left group"
           >
-            <span className="px-2 py-0.5 rounded-md text-xs font-extrabold bg-[#1E3F20] text-amber-200 border border-[#D4A843]/70">
-              🎄 Solcan Lab
+            <span className="badge-glass-gala inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em]">
+              <Sparkles className="w-3.5 h-3.5 text-[#F8E8B8]" />
+              <span>Solcan Lab</span>
             </span>
-            <span className="hidden sm:inline text-xs text-amber-100/90 font-medium">
-              Fiesta de Fin de Año
+            <span className="hidden md:inline text-xs text-stone-300/80 font-medium tracking-wide">
+              Gala Fin de Año 2026
             </span>
           </button>
 
-          <h1 className="font-script italic text-xl sm:text-2xl font-bold text-amber-50 truncate">
+          <h1 className="font-script italic text-xl sm:text-2xl font-semibold tracking-wide bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent truncate drop-shadow-sm">
             {headerTitle}
           </h1>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => onNavigate('/tv')}
               title="Modo Pantalla en Vivo / Proyector"
-              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-black/25 hover:bg-black/40 text-amber-100 transition"
+              className="btn-glass-crystal hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
             >
-              <Tv className="w-3.5 h-3.5" />
-              <span>TV</span>
+              <Tv className="w-3.5 h-3.5 text-[#F8E8B8]" />
+              <span>Mural TV</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/admin')}
               title="Panel de Anfitrión y QR Imprimible"
-              className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-black/25 hover:bg-black/40 text-amber-100 transition"
+              className="btn-glass-crystal inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
             >
-              <Shield className="w-3.5 h-3.5" />
+              <Shield className="w-3.5 h-3.5 text-[#F8E8B8]" />
               <span className="hidden sm:inline">Anfitrión</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Contenido principal responsivo */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3.5">
+      {/* Contenido principal */}
+      <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-5">
         {activeTab === 'gallery' && (
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             <WelcomeFormCard
               guestSession={guestSession}
               existingMesas={mesas}
@@ -199,11 +194,11 @@ export default function GuestApp({ onNavigate }) {
             />
 
             {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 pb-20">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pb-24">
                 {Array.from({ length: 6 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="rounded-2xl bg-stone-200/70 animate-pulse aspect-[3/4]"
+                    className="glass-bevel rounded-[22px] animate-pulse aspect-[3/4]"
                   />
                 ))}
               </div>
@@ -254,7 +249,7 @@ export default function GuestApp({ onNavigate }) {
         )}
       </main>
 
-      {/* Barra flotante inferior idéntica al video */}
+      {/* Barra flotante inferior de cristal líquido biselado */}
       <BottomNavPill
         activeTab={activeTab}
         onChangeTab={setActiveTab}
@@ -262,7 +257,7 @@ export default function GuestApp({ onNavigate }) {
         maxQuota={MAX_PHOTOS_PER_GUEST}
       />
 
-      {/* Visor inmersivo oscuro en calidad 100% original */}
+      {/* Visor inmersivo en calidad 100% original */}
       {activeLightboxPhoto && (
         <PhotoLightbox
           photo={activeLightboxPhoto}

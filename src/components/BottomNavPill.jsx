@@ -30,7 +30,7 @@ export default function BottomNavPill({ activeTab, onChangeTab, myPhotosCount = 
       aria-label="Navegación principal"
       className="fixed bottom-0 inset-x-0 z-30 pointer-events-none pb-safe px-4 flex justify-center"
     >
-      <div className="pointer-events-auto bg-white/95 backdrop-blur-md border-2 border-[#E6C7C9] shadow-2xl rounded-full px-3 py-2 flex items-center gap-2 sm:gap-3">
+      <div className="glass-dock pointer-events-auto rounded-full p-1.5 flex items-center gap-1.5 sm:gap-2">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -39,20 +39,20 @@ export default function BottomNavPill({ activeTab, onChangeTab, myPhotosCount = 
               key={item.id}
               type="button"
               onClick={() => onChangeTab(item.id)}
-              className={`relative flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all active:scale-95 ${
+              className={`relative flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all active:scale-95 ${
                 isActive
-                  ? 'bg-[#8B0D14] text-white shadow-md'
-                  : 'text-stone-700 hover:bg-red-50'
+                  ? 'btn-glass-crimson text-white font-bold'
+                  : 'text-stone-300 hover:text-white hover:bg-white/[0.08]'
               }`}
             >
-              <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+              <Icon className={`w-4 h-4 sm:w-[18px] sm:h-[18px] ${isActive ? 'text-white' : 'text-[#F8E8B8]/80'}`} />
               <span>{item.label}</span>
               {item.badge && (
                 <span
-                  className={`text-xs px-1.5 py-0.2 rounded-full font-extrabold ${
+                  className={`text-[11px] leading-none px-1.5 py-0.5 rounded-full font-bold ${
                     isActive
-                      ? 'bg-[#D4A843] text-stone-950'
-                      : 'bg-stone-200 text-stone-700'
+                      ? 'bg-[#F8E8B8] text-[#3B060A] shadow-sm'
+                      : 'bg-white/12 text-[#F8E8B8] border border-white/15'
                   }`}
                 >
                   {item.badge}

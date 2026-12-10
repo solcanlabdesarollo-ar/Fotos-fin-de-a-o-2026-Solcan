@@ -5,12 +5,425 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    color-scheme: dark;
   }
+
   body {
-    background-color: #FCF6F5;
-    color: #1c1917;
+    background-color: #0b0508;
+    color: #f7f2f0;
     overflow-x: hidden;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
+}
+
+@layer components {
+/* ==========================================================================
+   ESCENARIO DE GALA NOCTURNA CON ILUMINACIÓN VOLUMÉTRICA
+   Permite que el vidrio esmerilado y los bordes biselados refracten luz real.
+   ========================================================================== */
+.gala-shell {
+  position: relative;
+  min-height: 100vh;
+  background:
+    radial-gradient(120% 80% at 12% 0%, rgba(158, 18, 29, 0.34) 0%, transparent 56%),
+    radial-gradient(90% 70% at 88% 8%, rgba(212, 168, 67, 0.17) 0%, transparent 52%),
+    radial-gradient(100% 90% at 50% 100%, rgba(110, 9, 16, 0.28) 0%, transparent 62%),
+    linear-gradient(180deg, #12070b 0%, #0b0508 52%, #090407 100%);
+  isolation: isolate;
+}
+
+.gala-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(420px circle at 18% 22%, rgba(200, 22, 29, 0.16), transparent 65%),
+    radial-gradient(380px circle at 84% 30%, rgba(212, 168, 67, 0.12), transparent 65%),
+    radial-gradient(460px circle at 50% 82%, rgba(28, 72, 43, 0.12), transparent 70%);
+}
+
+/* ==========================================================================
+   SISTEMA DE VIDRIO BISELADO GLOSSY (3D CHISELED & SPECULAR LIQUID GLASS)
+   ========================================================================== */
+
+/* Panel principal de cristal esmerilado con bisel 3D a 4 caras + reflejo glossy */
+.glass-bevel {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.045) 48%,
+    rgba(255, 255, 255, 0.075) 100%
+  );
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top-color: rgba(255, 255, 255, 0.42);
+  border-left-color: rgba(255, 255, 255, 0.28);
+  border-right-color: rgba(255, 255, 255, 0.1);
+  border-bottom-color: rgba(212, 168, 67, 0.18);
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.38),
+    inset 1px 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 4px 0 rgba(0, 0, 0, 0.46),
+    inset 0 0 28px 0 rgba(255, 255, 255, 0.035),
+    0 22px 50px -14px rgba(0, 0, 0, 0.72),
+    0 6px 18px -4px rgba(0, 0, 0, 0.45);
+}
+
+/* Reflejo especular glossy diagonal en la mitad superior del cristal */
+.glass-bevel::before,
+.glass-bevel-gold::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.055) 28%,
+    rgba(255, 255, 255, 0) 30%
+  );
+}
+
+/* Variante de gala con bisel champagne dorado para tarjetas protagonistas */
+.glass-bevel-gold {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 248, 232, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(212, 168, 67, 0.09) 100%
+  );
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border: 1px solid rgba(212, 168, 67, 0.28);
+  border-top-color: rgba(255, 246, 220, 0.62);
+  border-left-color: rgba(248, 232, 184, 0.38);
+  border-bottom-color: rgba(212, 168, 67, 0.32);
+  box-shadow:
+    inset 0 1.5px 1.5px 0 rgba(255, 250, 235, 0.5),
+    inset 1px 0 1px 0 rgba(248, 232, 184, 0.22),
+    inset 0 -2px 5px 0 rgba(0, 0, 0, 0.5),
+    inset 0 0 32px 0 rgba(212, 168, 67, 0.07),
+    0 24px 55px -12px rgba(0, 0, 0, 0.78),
+    0 0 28px -8px rgba(212, 168, 67, 0.2);
+}
+
+/* Sub-panel interno de cristal tallado */
+.glass-subpanel {
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top-color: rgba(255, 255, 255, 0.26);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.38),
+    0 8px 20px -6px rgba(0, 0, 0, 0.45);
+}
+
+/* Barra superior y cápsula flotante de cristal líquido */
+.glass-header {
+  background: linear-gradient(
+    180deg,
+    rgba(26, 9, 14, 0.78) 0%,
+    rgba(15, 6, 10, 0.66) 100%
+  );
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(212, 168, 67, 0.24),
+    0 12px 34px -8px rgba(0, 0, 0, 0.68);
+}
+
+.glass-dock {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(32, 14, 20, 0.74) 0%,
+    rgba(14, 7, 11, 0.84) 100%
+  );
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.46);
+  border-bottom-color: rgba(212, 168, 67, 0.26);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.38),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.55),
+    0 20px 44px -8px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   BOTONES JOYA CON ACABADO GLOSSY DE VIDRIO BISELADO
+   ========================================================================== */
+
+/* Botón primario: Cristal Rubí Glossy con domo especular superior */
+.btn-glass-crimson {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(222, 34, 46, 0.95) 0%,
+    rgba(154, 15, 24, 0.96) 52%,
+    rgba(104, 8, 14, 0.98) 100%
+  );
+  color: #ffffff;
+  border: 1px solid rgba(255, 214, 190, 0.36);
+  border-top-color: rgba(255, 255, 255, 0.65);
+  border-bottom-color: rgba(212, 168, 67, 0.5);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
+    inset 0 12px 18px -6px rgba(255, 255, 255, 0.24),
+    inset 0 -2.5px 4px rgba(0, 0, 0, 0.48),
+    0 12px 28px -8px rgba(200, 22, 29, 0.65),
+    0 4px 12px -2px rgba(0, 0, 0, 0.5);
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-glass-crimson::before {
+  content: '';
+  position: absolute;
+  inset: 1px 1px 52% 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+}
+
+.btn-glass-crimson:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.68),
+    inset 0 14px 20px -6px rgba(255, 255, 255, 0.28),
+    inset 0 -2.5px 4px rgba(0, 0, 0, 0.45),
+    0 16px 34px -6px rgba(220, 28, 38, 0.78),
+    0 0 18px -4px rgba(212, 168, 67, 0.35);
+}
+
+.btn-glass-crimson:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Botón secundario: Cristal Ahumado con bisel Champagne */
+.btn-glass-gold {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 232, 184, 0.2) 0%,
+    rgba(212, 168, 67, 0.11) 54%,
+    rgba(140, 102, 28, 0.18) 100%
+  );
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  color: #fdf3d7;
+  border: 1px solid rgba(212, 168, 67, 0.42);
+  border-top-color: rgba(255, 248, 224, 0.72);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 252, 240, 0.48),
+    inset 0 10px 16px -8px rgba(255, 245, 215, 0.18),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.45),
+    0 10px 24px -8px rgba(0, 0, 0, 0.6);
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-glass-gold::before {
+  content: '';
+  position: absolute;
+  inset: 1px 1px 52% 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+}
+
+.btn-glass-gold:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(
+    180deg,
+    rgba(248, 232, 184, 0.28) 0%,
+    rgba(212, 168, 67, 0.16) 54%,
+    rgba(160, 118, 34, 0.24) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 252, 240, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.45),
+    0 14px 28px -8px rgba(0, 0, 0, 0.7),
+    0 0 20px -6px rgba(212, 168, 67, 0.35);
+}
+
+/* Botón neutro de cristal translúcido biselado */
+.btn-glass-crystal {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #f5efed;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.35),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.4),
+    0 6px 16px -4px rgba(0, 0, 0, 0.48);
+  transition: all 0.2s ease;
+}
+
+.btn-glass-crystal:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.21) 0%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  border-top-color: rgba(255, 255, 255, 0.58);
+}
+
+/* Insignia / Píldora de cristal champagne-esmeralda */
+.badge-glass-gala {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 244, 214, 0.16) 0%,
+    rgba(212, 168, 67, 0.08) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(212, 168, 67, 0.42);
+  border-top-color: rgba(255, 248, 224, 0.65);
+  color: #fae9c3;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
+    0 4px 12px -2px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   CONTROLES TALLADOS EN CRISTAL (INPUTS & SELECTS REHUNDIDOS)
+   ========================================================================== */
+.input-glass {
+  background: rgba(9, 4, 7, 0.55);
+  color: #faf6f5;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-top-color: rgba(0, 0, 0, 0.45);
+  border-bottom-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.62),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  transition: all 0.2s ease;
+}
+
+.input-glass::placeholder {
+  color: rgba(231, 219, 216, 0.42);
+}
+
+.input-glass:focus {
+  background: rgba(14, 6, 10, 0.72);
+  border-color: rgba(212, 168, 67, 0.65);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.55),
+    0 0 0 3px rgba(212, 168, 67, 0.16);
+  outline: none;
+}
+
+.select-glass {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F8E8B8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat;
+  background-position: 0 0, right 0.75rem center;
+  background-size: 100% 100%, 1rem 1rem;
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  color: #f7f2f0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top-color: rgba(255, 255, 255, 0.38);
+  border-bottom-color: rgba(212, 168, 67, 0.22);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.3),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.4),
+    0 8px 22px -6px rgba(0, 0, 0, 0.55);
+  padding-right: 2.35rem;
+  transition: all 0.2s ease;
+}
+
+.select-glass:focus {
+  border-color: rgba(212, 168, 67, 0.65);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.36),
+    0 0 0 3px rgba(212, 168, 67, 0.16);
+  outline: none;
+}
+
+.select-glass option {
+  background-color: #16090e;
+  color: #f7f2f0;
+}
+
+/* ==========================================================================
+   MARCO DE CRISTAL BISELADO PARA FOTOGRAFÍAS
+   ========================================================================== */
+.photo-bevel-frame {
+  position: relative;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.46);
+  border-left-color: rgba(255, 255, 255, 0.28);
+  border-bottom-color: rgba(212, 168, 67, 0.24);
+  box-shadow:
+    0 18px 40px -12px rgba(0, 0, 0, 0.75),
+    0 4px 14px -2px rgba(0, 0, 0, 0.5);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+}
+
+/* Bisel interior refractivo sobre la fotografía + brillo especular sutil */
+.photo-bevel-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 1px 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.02) 24%,
+    rgba(255, 255, 255, 0) 40%
+  );
+}
+
+.photo-bevel-frame:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 24px 48px -12px rgba(0, 0, 0, 0.85),
+    0 0 24px -6px rgba(212, 168, 67, 0.26);
+}
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -28,7 +441,7 @@
 @keyframes popIn {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(6px);
+    transform: scale(0.97) translateY(8px);
   }
   to {
     opacity: 1;
@@ -37,12 +450,20 @@
 }
 
 .animate-pop {
-  animation: popIn 0.24s ease-out forwards;
+  animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media print {
-  body {
+  html {
+    color-scheme: light;
+  }
+  body,
+  .gala-shell {
     background: #ffffff !important;
+    color: #1c1917 !important;
+  }
+  .gala-shell::before {
+    display: none !important;
   }
   .no-print {
     display: none !important;

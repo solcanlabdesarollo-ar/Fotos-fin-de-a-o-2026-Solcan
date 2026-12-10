@@ -295,7 +295,7 @@ export default function AdminPanel({ onNavigate }) {
                           border: '1px solid #D4A843'
                         }}
                       >
-                        COMPARTE TUS FOTOS EN CALIDAD ORIGINAL
+                        COMPARTE TUS RECUERDOS DE LA NOCHE
                       </div>
                     </div>
 

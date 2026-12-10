@@ -168,7 +168,7 @@ export default function GuestApp({ onNavigate }) {
                   Fiesta de Fin de Año · Solcan Lab
                 </p>
                 <p className="text-[11px] sm:text-xs text-stone-300/80">
-                  Sube tus mejores momentos en resolución original y vota con ♥
+                  Sube tus mejores momentos de la noche y vota con ♥
                 </p>
               </div>
 

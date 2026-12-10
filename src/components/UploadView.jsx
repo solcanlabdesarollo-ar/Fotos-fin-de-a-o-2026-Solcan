@@ -148,11 +148,11 @@ export default function UploadView({
         <div className="space-y-1.5">
           <p className="text-base sm:text-lg font-bold text-white">
             {progressPct < 95
-              ? 'Revelando tus fotografías en calidad 100% original...'
+              ? 'Subiendo tus fotografías...'
               : 'Integrando recuerdos en el álbum de gala...'}
           </p>
           <p className="text-xs text-stone-300/80">
-            Sin compresión ni pérdida de nitidez · Mantén abierta esta pantalla
+            Mantén abierta esta pantalla un momento
           </p>
         </div>
       </div>
@@ -171,7 +171,7 @@ export default function UploadView({
             {lastUploadedCount === 1 ? '¡Fotografía publicada!' : '¡Fotografías publicadas!'}
           </h3>
           <p className="text-sm text-stone-300">
-            Ya compartimos {lastUploadedCount === 1 ? 'tu fotografía' : `tus ${lastUploadedCount} fotografías`} en calidad original en el álbum de la gala.
+            Ya compartimos {lastUploadedCount === 1 ? 'tu fotografía' : `tus ${lastUploadedCount} fotografías`} en el álbum de la gala.
           </p>
         </div>
 
@@ -218,17 +218,10 @@ export default function UploadView({
       />
 
       <div className="glass-bevel-gold rounded-3xl p-5 sm:p-6 space-y-5">
-        <div className="text-center space-y-1">
-          <span className="badge-glass-gala inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] px-3 py-1 rounded-full">
-            <Sparkles className="w-3 h-3 text-[#F8E8B8]" />
-            <span>Subida Instantánea · Sin Registro</span>
-          </span>
-          <h2 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent pt-1">
+        <div className="text-center">
+          <h2 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
             Comparte tus Fotografías
           </h2>
-          <p className="text-xs sm:text-sm text-stone-300/85">
-            Conservamos la <strong className="text-[#F8E8B8] font-semibold">resolución y nitidez 100% original</strong> de cada toma.
-          </p>
         </div>
 
         {/* Medidor de cupo de 10 fotografías en cristal rehundido */}
@@ -293,7 +286,7 @@ export default function UploadView({
 
         {preparing && (
           <p className="text-xs font-semibold text-center text-[#F8E8B8] animate-pulse">
-            Procesando archivo original sin pérdida...
+            Preparando fotografías...
           </p>
         )}
 
@@ -346,7 +339,7 @@ export default function UploadView({
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-1.5 text-xs text-stone-300">
                       <span className="font-semibold text-[#F8E8B8]">
-                        Original ({formatFileSize(item.prepared.fileSizeBytes)})
+                        {formatFileSize(item.prepared.fileSizeBytes)}
                       </span>
                       {item.prepared.width > 0 && (
                         <span className="text-stone-400">
@@ -384,10 +377,9 @@ export default function UploadView({
           </div>
         )}
 
-        <ul className="text-xs text-stone-400 space-y-1 list-disc pl-4 pt-1">
-          <li>Puedes retirar cualquiera de tus fotografías tocándola directamente en el Álbum.</li>
-          <li>Cada toma se publica al instante conservando el archivo original intacto.</li>
-        </ul>
+        <p className="text-xs text-stone-400 text-center pt-1">
+          Puedes retirar cualquiera de tus fotografías tocándola directamente en el Álbum.
+        </p>
       </div>
     </div>
   );

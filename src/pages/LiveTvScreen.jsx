@@ -106,7 +106,7 @@ export default function LiveTvScreen({ onNavigate }) {
             </div>
           )}
           <p className="text-sm text-stone-300">
-            Sube tus mejores fotografías en resolución original directamente desde tu celular.
+            Sube tus mejores fotografías de la noche directamente desde tu celular.
           </p>
         </div>
       ) : (

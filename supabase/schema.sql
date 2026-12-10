@@ -31,6 +31,12 @@ create policy "Subida invitados fiesta-fotos"
 on storage.objects for insert
 with check (bucket_id = 'fiesta-fotos');
 
+drop policy if exists "Actualizacion invitados fiesta-fotos" on storage.objects;
+create policy "Actualizacion invitados fiesta-fotos"
+on storage.objects for update
+using (bucket_id = 'fiesta-fotos')
+with check (bucket_id = 'fiesta-fotos');
+
 drop policy if exists "Borrado objetos fiesta-fotos" on storage.objects;
 create policy "Borrado objetos fiesta-fotos"
 on storage.objects for delete

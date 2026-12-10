@@ -1,8 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { generateSafeUuid } from './guestSession.js';
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim();
-const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '')
+  .trim()
+  .replace(/^['"]+|['"]+$/g, '')
+  .replace(/\/+$/, '');
+const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '')
+  .trim()
+  .replace(/^['"]+|['"]+$/g, '');
 const BUCKET_NAME = 'fiesta-fotos';
 
 export const MAX_PHOTOS_PER_GUEST = Number(import.meta.env.VITE_MAX_PHOTOS_PER_GUEST) || 10;
@@ -73,7 +78,7 @@ async function uploadToSupabaseStorageWithProgress(storagePath, blobOrFile, cont
     if (typeof onProgress === 'function') onProgress(0.35);
     const { error } = await supabase.storage.from(BUCKET_NAME).upload(cleanPath, blobOrFile, {
       contentType: contentType || 'application/octet-stream',
-      upsert: true
+      upsert: false
     });
     if (error) throw new Error(error.message || 'Error subiendo imagen a Supabase Storage');
     if (typeof onProgress === 'function') onProgress(1);
@@ -91,8 +96,7 @@ async function uploadToSupabaseStorageWithProgress(storagePath, blobOrFile, cont
     {
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       apikey: SUPABASE_ANON_KEY,
-      'Content-Type': contentType || 'application/octet-stream',
-      'x-upsert': 'true'
+      'Content-Type': contentType || 'application/octet-stream'
     },
     onProgress
   );
@@ -108,6 +112,9 @@ async function uploadToSupabaseStorageWithProgress(storagePath, blobOrFile, cont
  */
 export async function fetchAlbumState(guestToken = '', includeHidden = false) {
   if (!IS_SUPABASE_CONFIGURED) {
+    if (import.meta.env.PROD) {
+      return { photos: [], mesas: [] };
+    }
     const qs = new URLSearchParams({
       guestToken: guestToken || '',
       includeHidden: includeHidden ? '1' : '0'
@@ -263,6 +270,15 @@ export async function uploadPreparedPhotosBatch({
     let thumbUploaded = { path: '', url: '' };
 
     if (!IS_SUPABASE_CONFIGURED) {
+      if (import.meta.env.PROD) {
+        const missing = [
+          !SUPABASE_URL ? 'VITE_SUPABASE_URL' : null,
+          !SUPABASE_ANON_KEY ? 'VITE_SUPABASE_ANON_KEY' : null
+        ].filter(Boolean);
+        throw new Error(
+          `Falta configurar ${missing.join(' y ')} en Vercel (Settings → Environment Variables) y hacer un Redeploy.`
+        );
+      }
       // Subida local directa a disco sin límite de peso
       origUploaded = await uploadBinaryWithProgress(
         '/api/local/upload-file',

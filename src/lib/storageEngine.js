@@ -1,0 +1,503 @@
+import { createClient } from '@supabase/supabase-js';
+import { generateSafeUuid } from './guestSession.js';
+
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim();
+const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+const BUCKET_NAME = 'fiesta-fotos';
+
+export const MAX_PHOTOS_PER_GUEST = Number(import.meta.env.VITE_MAX_PHOTOS_PER_GUEST) || 10;
+export const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN || 'solcan2026').trim();
+export const IS_SUPABASE_CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+export const supabase = IS_SUPABASE_CONFIGURED
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+function sanitizeExt(fileName = '', fallback = '.jpg') {
+  const match = String(fileName).match(/\.[a-zA-Z0-9]{2,5}$/);
+  return match ? match[0].toLowerCase() : fallback;
+}
+
+function uploadBinaryWithProgress(url, blobOrFile, headers = {}, onProgress = null) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+
+    Object.entries(headers).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) {
+        xhr.setRequestHeader(k, v);
+      }
+    });
+
+    if (xhr.upload && typeof onProgress === 'function') {
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable && ev.total > 0) {
+          onProgress(ev.loaded / ev.total);
+        }
+      };
+    }
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        let data = {};
+        try {
+          data = xhr.responseText ? JSON.parse(xhr.responseText) : {};
+        } catch (_err) {
+          data = {};
+        }
+        resolve(data);
+      } else {
+        let errMsg = `Error de subida (${xhr.status})`;
+        try {
+          const parsed = JSON.parse(xhr.responseText);
+          if (parsed && (parsed.error || parsed.message)) {
+            errMsg = parsed.error || parsed.message;
+          }
+        } catch (_err) {
+          // Mantener mensaje por defecto
+        }
+        reject(new Error(errMsg));
+      }
+    };
+
+    xhr.onerror = () => reject(new Error('Error de red al subir la imagen. Verifica tu conexión.'));
+    xhr.send(blobOrFile);
+  });
+}
+
+async function uploadToSupabaseStorageWithProgress(storagePath, blobOrFile, contentType, onProgress) {
+  const cleanPath = storagePath.replace(/^\/+/, '');
+  const endpoint = `${SUPABASE_URL}/storage/v1/object/${BUCKET_NAME}/${cleanPath}`;
+  await uploadBinaryWithProgress(
+    endpoint,
+    blobOrFile,
+    {
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      apikey: SUPABASE_ANON_KEY,
+      'Content-Type': contentType || 'application/octet-stream',
+      'x-upsert': 'true'
+    },
+    onProgress
+  );
+  const { data } = supabase.storage.from(BUCKET_NAME).getPublicUrl(cleanPath);
+  return {
+    path: cleanPath,
+    url: data.publicUrl
+  };
+}
+
+/**
+ * Obtiene todas las fotos, likes, comentarios y nombres de mesas activos.
+ */
+export async function fetchAlbumState(guestToken = '', includeHidden = false) {
+  if (!IS_SUPABASE_CONFIGURED) {
+    const qs = new URLSearchParams({
+      guestToken: guestToken || '',
+      includeHidden: includeHidden ? '1' : '0'
+    });
+    const res = await fetch(`/api/local/state?${qs.toString()}`);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Error leyendo álbum local');
+    return {
+      photos: json.photos || [],
+      mesas: json.mesas || []
+    };
+  }
+
+  let photoQuery = supabase
+    .from('fiesta_photos')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (!includeHidden) {
+    photoQuery = photoQuery.eq('status', 'visible');
+  }
+
+  const [photosRes, likesRes, commentsRes, guestsRes] = await Promise.all([
+    photoQuery,
+    supabase.from('fiesta_likes').select('photo_id, guest_token'),
+    supabase.from('fiesta_comments').select('*').order('created_at', { ascending: true }),
+    supabase.from('fiesta_guests').select('mesa_name')
+  ]);
+
+  if (photosRes.error) throw photosRes.error;
+
+  const likesList = likesRes.data || [];
+  const commentsList = commentsRes.data || [];
+  const guestsList = guestsRes.data || [];
+
+  const likesByPhoto = {};
+  const likedByMeMap = {};
+  likesList.forEach((l) => {
+    likesByPhoto[l.photo_id] = (likesByPhoto[l.photo_id] || 0) + 1;
+    if (guestToken && l.guest_token === guestToken) {
+      likedByMeMap[l.photo_id] = true;
+    }
+  });
+
+  const commentsByPhoto = {};
+  commentsList.forEach((c) => {
+    if (!commentsByPhoto[c.photo_id]) commentsByPhoto[c.photo_id] = [];
+    commentsByPhoto[c.photo_id].push(c);
+  });
+
+  const enrichedPhotos = (photosRes.data || []).map((p) => {
+    const pComments = commentsByPhoto[p.id] || [];
+    return {
+      ...p,
+      likes_count: likesByPhoto[p.id] !== undefined ? likesByPhoto[p.id] : (p.likes_count || 0),
+      comments_count: pComments.length,
+      liked_by_me: Boolean(likedByMeMap[p.id]),
+      comments: pComments
+    };
+  });
+
+  const mesasSet = new Set();
+  guestsList.forEach((g) => {
+    if (g && g.mesa_name) mesasSet.add(g.mesa_name);
+  });
+  enrichedPhotos.forEach((p) => {
+    if (p && p.mesa_name && p.status === 'visible') mesasSet.add(p.mesa_name);
+  });
+
+  return {
+    photos: enrichedPhotos,
+    mesas: Array.from(mesasSet)
+  };
+}
+
+/**
+ * Registra o actualiza el Nombre y el Nombre de la Mesa del invitado.
+ */
+export async function upsertGuestIdentity({ guestToken, displayName, mesaName }) {
+  const cleanMesa = String(mesaName || '').trim().slice(0, 60);
+  const cleanDisplay = String(displayName || cleanMesa).trim().slice(0, 60);
+
+  if (!IS_SUPABASE_CONFIGURED) {
+    const res = await fetch('/api/local/guest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        guest_token: guestToken,
+        display_name: cleanDisplay,
+        mesa_name: cleanMesa
+      })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'No se pudo guardar tu mesa');
+    return json.guest;
+  }
+
+  const payload = {
+    guest_token: guestToken,
+    display_name: cleanDisplay,
+    mesa_name: cleanMesa,
+    updated_at: new Date().toISOString()
+  };
+
+  const { error } = await supabase
+    .from('fiesta_guests')
+    .upsert(payload, { onConflict: 'guest_token' });
+
+  if (error) throw error;
+
+  // Sincronizar nombre/mesa en fotos previas de este mismo invitado
+  await supabase
+    .from('fiesta_photos')
+    .update({
+      author_name: payload.display_name,
+      mesa_name: payload.mesa_name
+    })
+    .eq('guest_token', guestToken);
+
+  return payload;
+}
+
+/**
+ * Sube un lote de fotos conservando el 100% de la calidad y peso originales,
+ * reportando progreso continuo de 0 a 100%.
+ */
+export async function uploadPreparedPhotosBatch({
+  items = [],
+  guestSession,
+  onProgress
+}) {
+  const totalItems = items.length;
+  if (totalItems === 0) return [];
+
+  const uploadedRecords = [];
+
+  for (let i = 0; i < totalItems; i += 1) {
+    const item = items[i];
+    const basePct = i / totalItems;
+    const stepWeight = 1 / totalItems;
+
+    const reportItemProgress = (fraction) => {
+      if (typeof onProgress === 'function') {
+        const pct = Math.min(99, Math.round((basePct + fraction * stepWeight) * 100));
+        onProgress(pct);
+      }
+    };
+
+    const fileId = generateSafeUuid();
+    const origExt = sanitizeExt(item.prepared.originalFile.name, '.jpg');
+
+    let origUploaded = { path: '', url: '' };
+    let thumbUploaded = { path: '', url: '' };
+
+    if (!IS_SUPABASE_CONFIGURED) {
+      // Subida local directa a disco sin límite de peso
+      origUploaded = await uploadBinaryWithProgress(
+        '/api/local/upload-file',
+        item.prepared.originalFile,
+        {
+          'Content-Type': item.prepared.mimeType || 'application/octet-stream',
+          'x-file-name': encodeURIComponent(`original_${fileId}${origExt}`)
+        },
+        (frac) => reportItemProgress(frac * 0.85)
+      );
+
+      if (item.prepared.thumbBlob) {
+        thumbUploaded = await uploadBinaryWithProgress(
+          '/api/local/upload-file',
+          item.prepared.thumbBlob,
+          {
+            'Content-Type': item.prepared.thumbBlob.type || 'image/webp',
+            'x-file-name': encodeURIComponent(`thumb_${fileId}${item.prepared.thumbExt || '.webp'}`)
+          },
+          (frac) => reportItemProgress(0.85 + frac * 0.1)
+        );
+      } else {
+        thumbUploaded = origUploaded;
+      }
+
+      const metaRes = await fetch('/api/local/photos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          guest_token: guestSession.guestToken,
+          author_name: guestSession.displayName,
+          mesa_name: guestSession.mesaName,
+          caption: item.caption || '',
+          original_path: origUploaded.path,
+          original_url: origUploaded.url,
+          thumb_path: thumbUploaded.path,
+          thumb_url: thumbUploaded.url,
+          file_size_bytes: item.prepared.fileSizeBytes,
+          mime_type: item.prepared.mimeType,
+          width: item.prepared.width,
+          height: item.prepared.height,
+          orientation: item.prepared.orientation,
+          taken_at: item.prepared.takenAt,
+          max_quota: MAX_PHOTOS_PER_GUEST
+        })
+      });
+
+      const metaJson = await metaRes.json();
+      if (!metaJson.ok) {
+        throw new Error(metaJson.error || 'No se pudo registrar la foto.');
+      }
+      uploadedRecords.push(metaJson.photo);
+      reportItemProgress(1);
+    } else {
+      // Subida directa a Supabase Storage del archivo 100% original intacto
+      const origStoragePath = `originals/${fileId}${origExt}`;
+      origUploaded = await uploadToSupabaseStorageWithProgress(
+        origStoragePath,
+        item.prepared.originalFile,
+        item.prepared.mimeType || 'image/jpeg',
+        (frac) => reportItemProgress(frac * 0.85)
+      );
+
+      if (item.prepared.thumbBlob) {
+        const thumbStoragePath = `thumbs/${fileId}${item.prepared.thumbExt || '.webp'}`;
+        thumbUploaded = await uploadToSupabaseStorageWithProgress(
+          thumbStoragePath,
+          item.prepared.thumbBlob,
+          item.prepared.thumbBlob.type || 'image/webp',
+          (frac) => reportItemProgress(0.85 + frac * 0.1)
+        );
+      } else {
+        thumbUploaded = origUploaded;
+      }
+
+      const { data, error } = await supabase
+        .from('fiesta_photos')
+        .insert({
+          guest_token: guestSession.guestToken,
+          author_name: guestSession.displayName,
+          mesa_name: guestSession.mesaName,
+          caption: (item.caption || '').trim().slice(0, 200),
+          original_path: origUploaded.path,
+          original_url: origUploaded.url,
+          thumb_path: thumbUploaded.path,
+          thumb_url: thumbUploaded.url,
+          file_size_bytes: item.prepared.fileSizeBytes,
+          mime_type: item.prepared.mimeType,
+          width: item.prepared.width,
+          height: item.prepared.height,
+          orientation: item.prepared.orientation,
+          taken_at: item.prepared.takenAt
+        })
+        .select()
+        .single();
+
+      if (error) {
+        throw new Error(error.message || 'No se pudo guardar la foto en el álbum.');
+      }
+      uploadedRecords.push(data);
+      reportItemProgress(1);
+    }
+  }
+
+  if (typeof onProgress === 'function') {
+    onProgress(100);
+  }
+  return uploadedRecords;
+}
+
+export async function togglePhotoLike({ photoId, guestToken, currentlyLiked }) {
+  if (!IS_SUPABASE_CONFIGURED) {
+    const res = await fetch('/api/local/toggle-like', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ photo_id: photoId, guest_token: guestToken })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Error en like');
+    return json.liked;
+  }
+
+  if (currentlyLiked) {
+    const { error } = await supabase
+      .from('fiesta_likes')
+      .delete()
+      .eq('photo_id', photoId)
+      .eq('guest_token', guestToken);
+    if (error) throw error;
+    return false;
+  }
+
+  const { error } = await supabase
+    .from('fiesta_likes')
+    .insert({ photo_id: photoId, guest_token: guestToken });
+  if (error && error.code !== '23505') throw error;
+  return true;
+}
+
+export async function addPhotoComment({ photoId, guestSession, body }) {
+  const cleanBody = String(body || '').trim().slice(0, 200);
+  if (!cleanBody) throw new Error('Escribe un comentario.');
+
+  if (!IS_SUPABASE_CONFIGURED) {
+    const res = await fetch('/api/local/comments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        photo_id: photoId,
+        guest_token: guestSession.guestToken,
+        author_name: guestSession.displayName || 'Invitado',
+        mesa_name: guestSession.mesaName || '',
+        body: cleanBody
+      })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Error comentando');
+    return json.comment;
+  }
+
+  const { data, error } = await supabase
+    .from('fiesta_comments')
+    .insert({
+      photo_id: photoId,
+      guest_token: guestSession.guestToken,
+      author_name: guestSession.displayName || 'Invitado',
+      mesa_name: guestSession.mesaName || '',
+      body: cleanBody
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteOwnPhoto({ photo, guestToken }) {
+  if (!IS_SUPABASE_CONFIGURED) {
+    const res = await fetch('/api/local/delete-own-photo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ photo_id: photo.id, guest_token: guestToken })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'No se pudo eliminar la foto');
+    return true;
+  }
+
+  const { data, error } = await supabase.rpc('delete_own_fiesta_photo', {
+    p_photo_id: photo.id,
+    p_guest_token: guestToken
+  });
+  if (error) throw error;
+  if (!data) throw new Error('Solo el autor puede eliminar esta foto.');
+
+  const pathsToRemove = [photo.original_path, photo.thumb_path].filter(Boolean);
+  if (pathsToRemove.length > 0) {
+    await supabase.storage.from(BUCKET_NAME).remove(pathsToRemove);
+  }
+  return true;
+}
+
+export async function adminModeratePhoto({ photo, action }) {
+  if (!IS_SUPABASE_CONFIGURED) {
+    const res = await fetch('/api/local/admin-moderate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ photo_id: photo.id, action })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Error moderando');
+    return true;
+  }
+
+  if (action === 'delete') {
+    const { error } = await supabase.from('fiesta_photos').delete().eq('id', photo.id);
+    if (error) throw error;
+    const pathsToRemove = [photo.original_path, photo.thumb_path].filter(Boolean);
+    if (pathsToRemove.length > 0) {
+      await supabase.storage.from(BUCKET_NAME).remove(pathsToRemove);
+    }
+    return true;
+  }
+
+  const nextStatus = action === 'hide' ? 'hidden' : 'visible';
+  const { error } = await supabase
+    .from('fiesta_photos')
+    .update({ status: nextStatus })
+    .eq('id', photo.id);
+  if (error) throw error;
+  return true;
+}
+
+/**
+ * Suscripción en tiempo real (Supabase Realtime o refresco periódico local)
+ */
+export function subscribeToAlbumChanges(onChange) {
+  if (!IS_SUPABASE_CONFIGURED) {
+    const interval = setInterval(() => {
+      if (typeof onChange === 'function') onChange();
+    }, 4000);
+    return () => clearInterval(interval);
+  }
+
+  const channel = supabase
+    .channel('fiesta-solcan-live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fiesta_photos' }, () => onChange())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fiesta_likes' }, () => onChange())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fiesta_comments' }, () => onChange())
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}

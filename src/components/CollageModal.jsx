@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { X, Download, Sparkles } from 'lucide-react';
+import { formatTimeShort } from '../lib/momentCluster.js';
 
-export default function CollageModal({ photos = [], mesaFilter = 'Todas', onClose }) {
+export default function CollageModal({ photos = [], onClose }) {
   const canvasRef = useRef(null);
   const [rendering, setRendering] = useState(true);
   const [dataUrl, setDataUrl] = useState('');
@@ -11,11 +12,7 @@ export default function CollageModal({ photos = [], mesaFilter = 'Todas', onClos
 
     async function drawPoster() {
       setRendering(true);
-      const sourceList = mesaFilter !== 'Todas'
-        ? photos.filter((p) => p.mesa_name === mesaFilter)
-        : [...photos];
-
-      const topPhotos = [...sourceList]
+      const topPhotos = [...photos]
         .sort((a, b) => (b.likes_count || 0) - (a.likes_count || 0))
         .slice(0, 6);
 
@@ -115,10 +112,7 @@ export default function CollageModal({ photos = [], mesaFilter = 'Todas', onClos
 
       ctx.fillStyle = '#FFF9EC';
       ctx.font = '700 23px "Plus Jakarta Sans", Inter, sans-serif';
-      const subtitle = mesaFilter !== 'Todas'
-        ? `Mesa: ${mesaFilter}  ·  Sábado 12 de diciembre`
-        : 'Sábado 12 de diciembre  ·  Nuestro Equipo';
-      ctx.fillText(subtitle, W / 2, 297);
+      ctx.fillText('Sábado 12 de diciembre  ·  Nuestro Equipo', W / 2, 297);
 
       // Cargar imágenes seleccionadas para el mosaico
       const loadedImages = await Promise.all(
@@ -149,9 +143,12 @@ export default function CollageModal({ photos = [], mesaFilter = 'Todas', onClos
         roundRect(ctx, slot.x, slot.y, slot.w, slot.h, 20);
         ctx.stroke();
 
-        // Píldora esmerilada con mesa y likes
+        // Píldora esmerilada con likes y hora
         ctx.fillStyle = 'rgba(10, 5, 8, 0.68)';
-        const label = `${item.photo.mesa_name} · ♥ ${item.photo.likes_count || 0}`;
+        const timeStr = formatTimeShort(item.photo.taken_at || item.photo.created_at);
+        const label = timeStr
+          ? `♥ ${item.photo.likes_count || 0}  ·  ${timeStr}`
+          : `♥ ${item.photo.likes_count || 0}`;
         ctx.font = '700 19px "Plus Jakarta Sans", Inter, sans-serif';
         const textW = Math.min(slot.w - 24, ctx.measureText(label).width + 28);
         roundRect(ctx, slot.x + 12, slot.y + slot.h - 44, textW, 32, 16);
@@ -187,13 +184,13 @@ export default function CollageModal({ photos = [], mesaFilter = 'Todas', onClos
     return () => {
       cancelled = true;
     };
-  }, [photos, mesaFilter]);
+  }, [photos]);
 
   const handleDownload = () => {
     if (!dataUrl) return;
     const a = document.createElement('a');
     a.href = dataUrl;
-    a.download = `Postal_Fiesta_Solcan_Lab_${mesaFilter === 'Todas' ? '2026' : mesaFilter}.png`;
+    a.download = 'Postal_Fiesta_Solcan_Lab_2026.png';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Sparkles,
   Lock,
-  Wine,
+  Clock,
   Heart
 } from 'lucide-react';
 import {
@@ -22,6 +22,7 @@ import {
   IS_SUPABASE_CONFIGURED
 } from '../lib/storageEngine.js';
 import { formatFileSize } from '../lib/imagePipeline.js';
+import { formatTimeShort } from '../lib/momentCluster.js';
 import CollageModal from '../components/CollageModal.jsx';
 
 const ADMIN_AUTH_KEY = 'solcan_fiesta_admin_unlocked';
@@ -87,7 +88,7 @@ export default function AdminPanel({ onNavigate }) {
 
   const handleModerate = async (photo, action) => {
     if (action === 'delete') {
-      const ok = window.confirm(`¿Eliminar permanentemente la foto de ${photo.author_name} (${photo.mesa_name})?`);
+      const ok = window.confirm('¿Eliminar permanentemente esta fotografía del álbum?');
       if (!ok) return;
     }
     await adminModeratePhoto({ photo, action });
@@ -216,7 +217,7 @@ export default function AdminPanel({ onNavigate }) {
           )}
         </div>
 
-        {/* PESTAÑA 1: TARJETÓN QR UNIVERSAL PARA IMPRIMIR EN TODAS LAS MESAS */}
+        {/* PESTAÑA 1: TARJETÓN QR UNIVERSAL IMPRIMIBLE */}
         {tab === 'qr' && (
           <div className="space-y-6">
             <div className="no-print glass-bevel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
@@ -257,7 +258,6 @@ export default function AdminPanel({ onNavigate }) {
               </button>
             </div>
 
-            {/* Tarjetones de Gala Solcan Lab (optimizados para pantalla y para impresión nítida) */}
             <div
               className={`grid gap-6 ${
                 copiesCount === 1
@@ -295,12 +295,12 @@ export default function AdminPanel({ onNavigate }) {
                           border: '1px solid #D4A843'
                         }}
                       >
-                        REGISTRA EL NOMBRE DE TU MESA
+                        COMPARTE TUS FOTOS EN CALIDAD ORIGINAL
                       </div>
                     </div>
 
                     <p className="text-xs text-stone-600 leading-relaxed max-w-xs mx-auto">
-                      Escanea el código QR con tu cámara, elige el nombre de tu mesa y comparte tus mejores fotografías en calidad original.
+                      Escanea el código QR con tu cámara y sube al instante tus mejores fotografías de nuestra Fiesta de Fin de Año, sin registros.
                     </p>
 
                     <div className="inline-block p-3 rounded-2xl bg-white border-2 border-[#D4A843] shadow-sm">
@@ -352,7 +352,7 @@ export default function AdminPanel({ onNavigate }) {
                       <div className="photo-bevel-frame w-16 h-20 !rounded-xl shrink-0">
                         <img
                           src={p.thumb_url || p.original_url}
-                          alt={p.author_name}
+                          alt="Podio"
                           className="w-full h-full object-cover"
                         />
                       </div>
@@ -360,9 +360,9 @@ export default function AdminPanel({ onNavigate }) {
                         <span className="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#FFF0BE] to-[#D4A843] text-[#2A0609]">
                           {idx === 0 ? '1er Lugar' : idx === 1 ? '2do Lugar' : '3er Lugar'}
                         </span>
-                        <p className="text-sm font-bold text-white flex items-center gap-1 min-w-0">
-                          <Wine className="w-3.5 h-3.5 text-[#F8E8B8] shrink-0" />
-                          <span className="truncate">{p.mesa_name}</span>
+                        <p className="text-xs font-semibold text-stone-300 flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-[#F8E8B8] shrink-0" />
+                          <span>{formatTimeShort(p.taken_at || p.created_at)}</span>
                         </p>
                         <p className="text-xs font-bold text-rose-300 inline-flex items-center gap-1">
                           <Heart className="w-3.5 h-3.5 fill-rose-400 text-rose-400" />
@@ -403,7 +403,7 @@ export default function AdminPanel({ onNavigate }) {
                         >
                           <img
                             src={photo.thumb_url || photo.original_url}
-                            alt={photo.author_name}
+                            alt="Fotografía"
                             className="w-full h-full object-cover"
                           />
                           {isHidden && (
@@ -414,7 +414,9 @@ export default function AdminPanel({ onNavigate }) {
                         </a>
 
                         <div className="text-xs space-y-0.5">
-                          <p className="text-[#F8E8B8] font-bold truncate">{photo.mesa_name}</p>
+                          <p className="text-[#F8E8B8] font-semibold">
+                            {formatTimeShort(photo.taken_at || photo.created_at)}
+                          </p>
                           <p className="text-stone-400">
                             ♥ {photo.likes_count || 0} · {formatFileSize(photo.file_size_bytes)}
                           </p>
@@ -460,7 +462,6 @@ export default function AdminPanel({ onNavigate }) {
       {showCollage && (
         <CollageModal
           photos={photos.filter((p) => p.status === 'visible')}
-          mesaFilter="Todas"
           onClose={() => setShowCollage(false)}
         />
       )}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import QRCode from 'qrcode';
-import { ArrowLeft, Heart, Pause, Play, Sparkles, Wine } from 'lucide-react';
+import { ArrowLeft, Heart, Pause, Play, Sparkles, Clock } from 'lucide-react';
 import { fetchAlbumState, subscribeToAlbumChanges } from '../lib/storageEngine.js';
 import { formatTimeShort } from '../lib/momentCluster.js';
 
@@ -106,7 +106,7 @@ export default function LiveTvScreen({ onNavigate }) {
             </div>
           )}
           <p className="text-sm text-stone-300">
-            Registra el nombre de tu mesa y comparte tus fotografías en resolución original.
+            Sube tus mejores fotografías en resolución original directamente desde tu celular.
           </p>
         </div>
       ) : (
@@ -126,18 +126,18 @@ export default function LiveTvScreen({ onNavigate }) {
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 px-1">
               <div className="space-y-0.5">
-                {mainPhoto.caption && (
+                {mainPhoto.caption ? (
                   <p className="font-script italic text-xl sm:text-2xl font-semibold text-white">
                     "{mainPhoto.caption}"
                   </p>
+                ) : (
+                  <p className="font-script italic text-lg sm:text-xl font-semibold text-[#F8E8B8]">
+                    Recuerdo en Vivo · Gala Solcan Lab
+                  </p>
                 )}
                 <p className="text-xs sm:text-sm font-semibold text-stone-300 inline-flex items-center gap-1.5">
-                  <span>Compartida por</span>
-                  <span className="text-[#F8E8B8] font-bold inline-flex items-center gap-1">
-                    <Wine className="w-3.5 h-3.5" />
-                    {mainPhoto.mesa_name}
-                  </span>
-                  <span>· {formatTimeShort(mainPhoto.taken_at || mainPhoto.created_at)}</span>
+                  <Clock className="w-3.5 h-3.5 text-[#F8E8B8]" />
+                  <span>{formatTimeShort(mainPhoto.taken_at || mainPhoto.created_at)}</span>
                 </p>
               </div>
 
@@ -159,14 +159,14 @@ export default function LiveTvScreen({ onNavigate }) {
                   <div className="photo-bevel-frame w-20 h-20 !rounded-xl shrink-0">
                     <img
                       src={sp.thumb_url || sp.original_url}
-                      alt={sp.author_name}
+                      alt="Siguiente recuerdo"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="min-w-0 space-y-1.5">
-                    <span className="badge-glass-gala inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full truncate max-w-full">
-                      <Wine className="w-3 h-3 text-[#F8E8B8] shrink-0" />
-                      <span className="truncate">{sp.mesa_name}</span>
+                    <span className="badge-glass-gala inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                      <Clock className="w-3 h-3 text-[#F8E8B8] shrink-0" />
+                      <span>{formatTimeShort(sp.taken_at || sp.created_at)}</span>
                     </span>
                     <p className="text-xs text-rose-200 font-semibold flex items-center gap-1">
                       <Heart className="w-3.5 h-3.5 fill-rose-400 text-rose-400 shrink-0" />
@@ -192,7 +192,7 @@ export default function LiveTvScreen({ onNavigate }) {
                   Comparte tu mirada
                 </p>
                 <p className="text-sm font-bold text-white leading-snug">
-                  Escanea el QR en tu mesa y aparece en vivo
+                  Escanea el QR y sube tus fotos al instante
                 </p>
                 <p className="text-xs text-stone-300/75 break-all">{albumUrl}</p>
               </div>

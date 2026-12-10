@@ -8,7 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Send,
-  Wine
+  Sparkles
 } from 'lucide-react';
 import { formatFileSize } from '../lib/imagePipeline.js';
 import { formatTimeShort } from '../lib/momentCluster.js';
@@ -62,7 +62,7 @@ export default function PhotoLightbox({
       const extMatch = String(photo.original_path || photo.original_url).match(/\.[a-zA-Z0-9]{3,4}(?=$|\?)/);
       const ext = extMatch ? extMatch[0] : '.jpg';
       a.href = blobUrl;
-      a.download = `Solcan_Fiesta_${photo.mesa_name.replace(/\s+/g, '_')}_${photo.id.slice(0, 6)}${ext}`;
+      a.download = `Solcan_Fiesta_2026_${photo.id.slice(0, 6)}${ext}`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -102,9 +102,9 @@ export default function PhotoLightbox({
           {currentIndex >= 0 ? `${currentIndex + 1} / ${photoList.length}` : '1 / 1'}
         </span>
 
-        <span className="badge-glass-gala inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full truncate max-w-[55%]">
-          <Wine className="w-3.5 h-3.5 text-[#F8E8B8] shrink-0" />
-          <span className="truncate">{photo.mesa_name}</span>
+        <span className="badge-glass-gala inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full">
+          <Sparkles className="w-3.5 h-3.5 text-[#F8E8B8] shrink-0" />
+          <span>Solcan Lab · Gala 2026</span>
         </span>
 
         <button
@@ -132,7 +132,7 @@ export default function PhotoLightbox({
 
         <img
           src={photo.original_url}
-          alt={photo.caption || `Foto de ${photo.author_name}`}
+          alt={photo.caption || 'Fotografía Solcan Lab'}
           className="max-h-full max-w-full object-contain rounded-2xl ring-1 ring-white/25 shadow-[0_26px_70px_rgba(0,0,0,0.88)]"
         />
 
@@ -209,14 +209,13 @@ export default function PhotoLightbox({
         </div>
       </div>
 
-      {/* Cápsula inferior con Mesa, Descripción y Metadatos */}
+      {/* Cápsula inferior con Descripción y Metadatos originales */}
       <div className="glass-bevel rounded-2xl px-4 py-3 flex items-center justify-between gap-3 z-20 max-w-3xl w-full mx-auto">
         <div className="min-w-0 space-y-0.5">
-          <p className="text-sm sm:text-base font-bold text-[#F8E8B8] truncate">
-            {photo.mesa_name}
-          </p>
-          {photo.caption && (
-            <p className="text-xs sm:text-sm text-stone-100 leading-snug">{photo.caption}</p>
+          {photo.caption ? (
+            <p className="text-sm sm:text-base font-semibold text-white leading-snug">{photo.caption}</p>
+          ) : (
+            <p className="text-sm font-semibold text-[#F8E8B8]">Recuerdo de la Fiesta de Fin de Año</p>
           )}
           <p className="text-[11px] text-stone-300/75">
             {formatTimeShort(photo.taken_at || photo.created_at)}
@@ -225,8 +224,8 @@ export default function PhotoLightbox({
           </p>
         </div>
 
-        <div className="btn-glass-crimson w-10 h-10 rounded-full flex items-center justify-center text-sm font-extrabold shrink-0">
-          {(photo.mesa_name || 'M').charAt(0).toUpperCase()}
+        <div className="btn-glass-gold w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+          <Sparkles className="w-4 h-4 text-[#F8E8B8]" />
         </div>
       </div>
 
@@ -260,8 +259,8 @@ export default function PhotoLightbox({
               photo.comments.map((c) => (
                 <div key={c.id} className="glass-subpanel rounded-2xl px-3.5 py-2.5 text-xs space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#F8E8B8]">
-                      {c.mesa_name || c.author_name}
+                    <span className="font-semibold text-[#F8E8B8]">
+                      Invitado Solcan
                     </span>
                     <span className="text-stone-400 text-[11px]">{formatTimeShort(c.created_at)}</span>
                   </div>
@@ -277,11 +276,7 @@ export default function PhotoLightbox({
               maxLength={200}
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
-              placeholder={
-                guestSession?.mesaName
-                  ? `Comentar desde ${guestSession.mesaName}...`
-                  : 'Escribe un comentario...'
-              }
+              placeholder="Escribe un comentario..."
               className="input-glass flex-1 text-base px-4 py-2.5 rounded-2xl"
             />
             <button

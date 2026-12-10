@@ -2,12 +2,8 @@ import React, { useState, useRef } from 'react';
 import { Camera, ImagePlus, UploadCloud, X, CheckCircle2, Sparkles, Film } from 'lucide-react';
 import { preparePhotoWithoutQualityLoss, formatFileSize } from '../lib/imagePipeline.js';
 import { generateSafeUuid } from '../lib/guestSession.js';
-import WelcomeFormCard from './WelcomeFormCard.jsx';
 
 export default function UploadView({
-  guestSession,
-  existingMesas = [],
-  onSaveIdentity,
   myPhotosCount = 0,
   maxQuota = 10,
   onUploadBatch,
@@ -23,7 +19,6 @@ export default function UploadView({
   const [lastUploadedCount, setLastUploadedCount] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const isRegistered = Boolean(guestSession?.mesaName);
   const remainingQuota = Math.max(0, maxQuota - myPhotosCount);
   const slotsLeftForStaging = Math.max(0, remainingQuota - stagedItems.length);
 
@@ -83,10 +78,6 @@ export default function UploadView({
   };
 
   const handleStartUpload = async () => {
-    if (!isRegistered) {
-      setErrorMsg('Primero confirma arriba el nombre de tu mesa.');
-      return;
-    }
     if (stagedItems.length === 0) return;
 
     setErrorMsg('');
@@ -177,10 +168,10 @@ export default function UploadView({
         </div>
         <div className="space-y-1.5">
           <h3 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
-            ¡Publicado, {guestSession.mesaName}!
+            {lastUploadedCount === 1 ? '¡Fotografía publicada!' : '¡Fotografías publicadas!'}
           </h3>
           <p className="text-sm text-stone-300">
-            Ya compartimos {lastUploadedCount === 1 ? 'tu fotografía' : `tus ${lastUploadedCount} fotografías`} en calidad original.
+            Ya compartimos {lastUploadedCount === 1 ? 'tu fotografía' : `tus ${lastUploadedCount} fotografías`} en calidad original en el álbum de la gala.
           </p>
         </div>
 
@@ -209,12 +200,6 @@ export default function UploadView({
 
   return (
     <div className="space-y-4 pb-28 animate-pop">
-      <WelcomeFormCard
-        guestSession={guestSession}
-        existingMesas={existingMesas}
-        onSaveIdentity={onSaveIdentity}
-      />
-
       <input
         ref={cameraInputRef}
         type="file"
@@ -232,10 +217,14 @@ export default function UploadView({
         className="hidden"
       />
 
-      <div className="glass-bevel rounded-3xl p-5 sm:p-6 space-y-5">
+      <div className="glass-bevel-gold rounded-3xl p-5 sm:p-6 space-y-5">
         <div className="text-center space-y-1">
-          <h2 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
-            Comparte tu Perspectiva
+          <span className="badge-glass-gala inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] px-3 py-1 rounded-full">
+            <Sparkles className="w-3 h-3 text-[#F8E8B8]" />
+            <span>Subida Instantánea · Sin Registro</span>
+          </span>
+          <h2 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent pt-1">
+            Comparte tus Fotografías
           </h2>
           <p className="text-xs sm:text-sm text-stone-300/85">
             Conservamos la <strong className="text-[#F8E8B8] font-semibold">resolución y nitidez 100% original</strong> de cada toma.
@@ -397,7 +386,7 @@ export default function UploadView({
 
         <ul className="text-xs text-stone-400 space-y-1 list-disc pl-4 pt-1">
           <li>Puedes administrar o retirar tus fotografías en cualquier momento desde "Mis fotos".</li>
-          <li>Cada toma se publica asociada a tu mesa conservando el archivo original intacto.</li>
+          <li>Cada toma se publica al instante conservando el archivo original intacto.</li>
         </ul>
       </div>
     </div>

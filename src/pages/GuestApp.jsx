@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Tv, Shield, Sparkles } from 'lucide-react';
-import { loadGuestSession, saveGuestSession } from '../lib/guestSession.js';
+import { Tv, Shield, Sparkles, Camera } from 'lucide-react';
+import { loadGuestSession } from '../lib/guestSession.js';
 import {
   fetchAlbumState,
-  upsertGuestIdentity,
   uploadPreparedPhotosBatch,
   togglePhotoLike,
   addPhotoComment,
@@ -11,7 +10,6 @@ import {
   subscribeToAlbumChanges,
   MAX_PHOTOS_PER_GUEST
 } from '../lib/storageEngine.js';
-import WelcomeFormCard from '../components/WelcomeFormCard.jsx';
 import SharedAlbumView from '../components/SharedAlbumView.jsx';
 import UploadView from '../components/UploadView.jsx';
 import GuestProfileView from '../components/GuestProfileView.jsx';
@@ -20,23 +18,19 @@ import PhotoLightbox from '../components/PhotoLightbox.jsx';
 import CollageModal from '../components/CollageModal.jsx';
 
 export default function GuestApp({ onNavigate }) {
-  const [guestSession, setGuestSession] = useState(() => loadGuestSession());
+  const [guestSession] = useState(() => loadGuestSession());
   const [activeTab, setActiveTab] = useState('gallery'); // 'gallery' | 'upload' | 'profile'
   const [photos, setPhotos] = useState([]);
-  const [mesas, setMesas] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [mesaFilter, setMesaFilter] = useState('Todas');
   const [sortMode, setSortMode] = useState('recent');
   const [lightboxState, setLightboxState] = useState({ photoId: null, list: [] });
   const [showCollage, setShowCollage] = useState(false);
-  const [promptRegister, setPromptRegister] = useState(false);
 
   const refreshAlbum = useCallback(async () => {
     try {
       const data = await fetchAlbumState(guestSession.guestToken, false);
       setPhotos(data.photos || []);
-      setMesas(data.mesas || []);
     } catch (_err) {
       // Silencioso en reintentos de fondo
     } finally {
@@ -61,14 +55,6 @@ export default function GuestApp({ onNavigate }) {
     if (!lightboxState.photoId) return null;
     return photos.find((p) => p.id === lightboxState.photoId) || null;
   }, [photos, lightboxState.photoId]);
-
-  const handleSaveIdentity = async ({ mesaName }) => {
-    const nextSession = saveGuestSession({ displayName: mesaName, mesaName });
-    setGuestSession(nextSession);
-    setPromptRegister(false);
-    await upsertGuestIdentity(nextSession);
-    await refreshAlbum();
-  };
 
   const handleUploadBatch = async (items, onProgress) => {
     await uploadPreparedPhotosBatch({
@@ -106,12 +92,6 @@ export default function GuestApp({ onNavigate }) {
   };
 
   const handleAddComment = async (photo, text) => {
-    if (!guestSession.mesaName) {
-      setLightboxState({ photoId: null, list: [] });
-      setActiveTab('gallery');
-      setPromptRegister(true);
-      return;
-    }
     await addPhotoComment({
       photoId: photo.id,
       guestSession,
@@ -181,17 +161,29 @@ export default function GuestApp({ onNavigate }) {
         </div>
       </header>
 
-      {/* Contenido principal */}
+      {/* Contenido principal sin fricción ni formularios de registro */}
       <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-5">
         {activeTab === 'gallery' && (
           <div className="space-y-4">
-            <WelcomeFormCard
-              guestSession={guestSession}
-              existingMesas={mesas}
-              onSaveIdentity={handleSaveIdentity}
-              onGoUpload={() => setActiveTab('upload')}
-              forceExpanded={promptRegister}
-            />
+            <div className="glass-bevel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-semibold text-stone-100">
+                  Fiesta de Fin de Año · Solcan Lab
+                </p>
+                <p className="text-[11px] sm:text-xs text-stone-300/80">
+                  Sube tus mejores momentos en resolución original y vota con ♥
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('upload')}
+                className="btn-glass-crimson text-xs font-bold px-4 py-2 rounded-full inline-flex items-center gap-1.5 shrink-0"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>Subir foto</span>
+              </button>
+            </div>
 
             {loading ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pb-24">
@@ -205,9 +197,6 @@ export default function GuestApp({ onNavigate }) {
             ) : (
               <SharedAlbumView
                 photos={photos}
-                mesas={mesas}
-                mesaFilter={mesaFilter}
-                onChangeMesaFilter={setMesaFilter}
                 sortMode={sortMode}
                 onChangeSortMode={setSortMode}
                 onOpenPhoto={(photoId, currentList) =>
@@ -223,9 +212,6 @@ export default function GuestApp({ onNavigate }) {
 
         {activeTab === 'upload' && (
           <UploadView
-            guestSession={guestSession}
-            existingMesas={mesas}
-            onSaveIdentity={handleSaveIdentity}
             myPhotosCount={myPhotosCount}
             maxQuota={MAX_PHOTOS_PER_GUEST}
             onUploadBatch={handleUploadBatch}
@@ -236,8 +222,6 @@ export default function GuestApp({ onNavigate }) {
         {activeTab === 'profile' && (
           <GuestProfileView
             guestSession={guestSession}
-            existingMesas={mesas}
-            onSaveIdentity={handleSaveIdentity}
             photos={photos}
             maxQuota={MAX_PHOTOS_PER_GUEST}
             onOpenPhoto={(photoId, currentList) =>
@@ -277,7 +261,6 @@ export default function GuestApp({ onNavigate }) {
       {showCollage && (
         <CollageModal
           photos={photos}
-          mesaFilter={mesaFilter}
           onClose={() => setShowCollage(false)}
         />
       )}

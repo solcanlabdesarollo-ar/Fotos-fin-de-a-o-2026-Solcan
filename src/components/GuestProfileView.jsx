@@ -1,11 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { Heart, MessageCircle, Trash2, Camera, Wine } from 'lucide-react';
-import WelcomeFormCard from './WelcomeFormCard.jsx';
+import { Heart, MessageCircle, Trash2, Camera, Sparkles } from 'lucide-react';
 
 export default function GuestProfileView({
   guestSession,
-  existingMesas = [],
-  onSaveIdentity,
   photos = [],
   maxQuota = 10,
   onOpenPhoto,
@@ -44,20 +41,14 @@ export default function GuestProfileView({
 
   return (
     <div className="space-y-4 pb-28 animate-pop">
-      <WelcomeFormCard
-        guestSession={guestSession}
-        existingMesas={existingMesas}
-        onSaveIdentity={onSaveIdentity}
-      />
-
-      {/* Resumen de Mesa en cristal biselado dorado */}
+      {/* Resumen personal del dispositivo sin registro de mesa */}
       <div className="glass-bevel-gold rounded-3xl p-6 text-center space-y-3">
         <span className="badge-glass-gala inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] px-3 py-1 rounded-full">
-          <Wine className="w-3.5 h-3.5 text-[#F8E8B8]" />
-          <span>Tu Mesa</span>
+          <Sparkles className="w-3.5 h-3.5 text-[#F8E8B8]" />
+          <span>Mis Recuerdos · Gala 2026</span>
         </span>
         <h2 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
-          {guestSession?.mesaName || 'Sin mesa asignada'}
+          Mis Fotografías Compartidas
         </h2>
         <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs sm:text-sm font-semibold pt-1">
           <span className="glass-subpanel inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-rose-200">

@@ -293,8 +293,8 @@ export async function uploadPreparedPhotosBatch({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           guest_token: guestSession.guestToken,
-          author_name: guestSession.displayName,
-          mesa_name: guestSession.mesaName,
+          author_name: guestSession.displayName || 'Invitado',
+          mesa_name: guestSession.mesaName || 'Gala 2026',
           caption: item.caption || '',
           original_path: origUploaded.path,
           original_url: origUploaded.url,
@@ -342,8 +342,8 @@ export async function uploadPreparedPhotosBatch({
         .from('fiesta_photos')
         .insert({
           guest_token: guestSession.guestToken,
-          author_name: guestSession.displayName,
-          mesa_name: guestSession.mesaName,
+          author_name: (guestSession.displayName || 'Invitado').slice(0, 60),
+          mesa_name: (guestSession.mesaName || 'Gala 2026').slice(0, 60),
           caption: (item.caption || '').trim().slice(0, 200),
           original_path: origUploaded.path,
           original_url: origUploaded.url,

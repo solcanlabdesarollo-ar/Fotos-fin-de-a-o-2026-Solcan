@@ -1,12 +1,9 @@
 import React, { useMemo } from 'react';
-import { Heart, MessageCircle, Camera, Sparkles, Clock, Crown, Wine } from 'lucide-react';
+import { Heart, MessageCircle, Camera, Sparkles, Clock, Crown, Images } from 'lucide-react';
 import { clusterPhotosByMoment, formatTimeShort } from '../lib/momentCluster.js';
 
 export default function SharedAlbumView({
   photos = [],
-  mesas = [],
-  mesaFilter = 'Todas',
-  onChangeMesaFilter,
   sortMode = 'recent',
   onChangeSortMode,
   onOpenPhoto,
@@ -14,11 +11,8 @@ export default function SharedAlbumView({
   onGoUpload,
   onOpenCollage
 }) {
-  const filteredAndSorted = useMemo(() => {
-    let list = mesaFilter === 'Todas'
-      ? [...photos]
-      : photos.filter((p) => p.mesa_name === mesaFilter);
-
+  const sortedPhotos = useMemo(() => {
+    const list = [...photos];
     if (sortMode === 'likes') {
       list.sort((a, b) => (b.likes_count || 0) - (a.likes_count || 0));
     } else if (sortMode === 'comments') {
@@ -27,49 +21,30 @@ export default function SharedAlbumView({
       list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     }
     return list;
-  }, [photos, mesaFilter, sortMode]);
+  }, [photos, sortMode]);
 
   const momentClusters = useMemo(() => {
     if (sortMode !== 'moments') return [];
-    const baseList = mesaFilter === 'Todas'
-      ? photos
-      : photos.filter((p) => p.mesa_name === mesaFilter);
-    return clusterPhotosByMoment(baseList, 4);
-  }, [photos, mesaFilter, sortMode]);
-
-  const allMesasOptions = useMemo(() => {
-    const set = new Set(mesas);
-    photos.forEach((p) => {
-      if (p && p.mesa_name) set.add(p.mesa_name);
-    });
-    return ['Todas', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'es'))];
-  }, [mesas, photos]);
+    return clusterPhotosByMoment(photos, 4);
+  }, [photos, sortMode]);
 
   return (
     <div className="space-y-4 pb-28">
-      {/* Barra de controles en cristal biselado */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 justify-between">
-        <div className="grid grid-cols-2 gap-2.5 flex-1">
-          <select
-            value={mesaFilter}
-            onChange={(e) => onChangeMesaFilter(e.target.value)}
-            aria-label="Filtrar por mesa"
-            className="select-glass w-full text-xs sm:text-sm font-semibold rounded-2xl px-3.5 py-2.5"
-          >
-            {allMesasOptions.map((m) => (
-              <option key={m} value={m}>
-                {m === 'Todas' ? `Todas las mesas (${photos.length})` : `Mesa · ${m}`}
-              </option>
-            ))}
-          </select>
+      {/* Barra de ordenamiento y Postal Collage en cristal biselado */}
+      <div className="flex flex-wrap items-center gap-2.5 justify-between">
+        <div className="flex items-center gap-2.5 flex-1 min-w-[240px]">
+          <span className="glass-subpanel hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2.5 rounded-2xl text-[#F8E8B8] shrink-0">
+            <Images className="w-3.5 h-3.5" />
+            <span>{photos.length} {photos.length === 1 ? 'recuerdo' : 'recuerdos'}</span>
+          </span>
 
           <select
             value={sortMode}
             onChange={(e) => onChangeSortMode(e.target.value)}
             aria-label="Ordenar fotos"
-            className="select-glass w-full text-xs sm:text-sm font-semibold rounded-2xl px-3.5 py-2.5"
+            className="select-glass w-full sm:max-w-xs text-xs sm:text-sm font-semibold rounded-2xl px-3.5 py-2.5"
           >
-            <option value="recent">Más recientes</option>
+            <option value="recent">Más recientes primero</option>
             <option value="likes">Más votadas (Podio)</option>
             <option value="comments">Más comentadas</option>
             <option value="moments">Por momentos de la noche</option>
@@ -89,19 +64,17 @@ export default function SharedAlbumView({
       </div>
 
       {/* Estado vacío de cristal biselado champagne */}
-      {filteredAndSorted.length === 0 && (
+      {sortedPhotos.length === 0 && (
         <div className="glass-bevel-gold rounded-3xl p-8 sm:p-11 text-center space-y-4 my-4 animate-pop">
           <div className="w-16 h-16 mx-auto rounded-2xl btn-glass-gold flex items-center justify-center">
             <Sparkles className="w-7 h-7 text-[#F8E8B8]" />
           </div>
           <div className="space-y-1.5 max-w-sm mx-auto">
             <h3 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
-              {mesaFilter === 'Todas'
-                ? 'Inaugura el álbum de esta noche'
-                : `Aún no hay recuerdos de "${mesaFilter}"`}
+              Inaugura el álbum de esta noche
             </h3>
             <p className="text-xs sm:text-sm text-stone-300/85 leading-relaxed">
-              Captura un momento con tu cámara o elige fotografías de tu galería en calidad 100% original para compartir la mirada de tu mesa.
+              Captura un momento con tu cámara o elige fotografías de tu galería en calidad 100% original para compartirlas al instante.
             </p>
           </div>
           <button
@@ -115,7 +88,7 @@ export default function SharedAlbumView({
         </div>
       )}
 
-      {/* Vista agrupada "Por Momentos / Perspectivas" */}
+      {/* Vista agrupada "Por Momentos" */}
       {sortMode === 'moments' && momentClusters.length > 0 && (
         <div className="space-y-5">
           {momentClusters.map((cluster) => (
@@ -130,15 +103,9 @@ export default function SharedAlbumView({
                     {cluster.timeLabel}
                   </span>
                   <span className="text-xs font-semibold text-stone-300">
-                    {cluster.photos.length} {cluster.photos.length === 1 ? 'fotografía' : 'perspectivas'}
+                    {cluster.photos.length} {cluster.photos.length === 1 ? 'fotografía' : 'fotografías'}
                   </span>
                 </div>
-                {cluster.mesasCount > 1 && (
-                  <span className="badge-glass-gala text-xs font-semibold px-3 py-1 rounded-full inline-flex items-center gap-1.5">
-                    <Wine className="w-3.5 h-3.5 text-[#F8E8B8]" />
-                    <span>{cluster.mesasCount} mesas simultáneas</span>
-                  </span>
-                )}
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
@@ -147,7 +114,7 @@ export default function SharedAlbumView({
                     key={photo.id}
                     photo={photo}
                     rankBadge={null}
-                    onOpen={() => onOpenPhoto(photo.id, filteredAndSorted)}
+                    onOpen={() => onOpenPhoto(photo.id, sortedPhotos)}
                     onToggleLike={(e) => {
                       e.stopPropagation();
                       onToggleLike(photo);
@@ -161,9 +128,9 @@ export default function SharedAlbumView({
       )}
 
       {/* Vista principal: Mosaico de marcos de cristal biselado */}
-      {sortMode !== 'moments' && filteredAndSorted.length > 0 && (
+      {sortMode !== 'moments' && sortedPhotos.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          {filteredAndSorted.map((photo, index) => {
+          {sortedPhotos.map((photo, index) => {
             let rankBadge = null;
             if (sortMode === 'likes' && (photo.likes_count || 0) > 0) {
               if (index === 0) rankBadge = '#1';
@@ -175,7 +142,7 @@ export default function SharedAlbumView({
                 key={photo.id}
                 photo={photo}
                 rankBadge={rankBadge}
-                onOpen={() => onOpenPhoto(photo.id, filteredAndSorted)}
+                onOpen={() => onOpenPhoto(photo.id, sortedPhotos)}
                 onToggleLike={(e) => {
                   e.stopPropagation();
                   onToggleLike(photo);
@@ -197,25 +164,19 @@ function PhotoGridCard({ photo, rankBadge, onOpen, onToggleLike }) {
     >
       <img
         src={photo.thumb_url || photo.original_url}
-        alt={photo.caption || `Foto de ${photo.author_name}`}
+        alt={photo.caption || 'Recuerdo Solcan Lab'}
         loading="lazy"
         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
       />
 
-      {/* Insignia de Mesa en vidrio ahumado biselado */}
-      <div className="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-start justify-between gap-1.5 pointer-events-none">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full text-stone-100 backdrop-blur-md bg-black/45 border border-white/25 border-t-white/45 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.35),0_4px_12px_rgba(0,0,0,0.45)] truncate max-w-[78%]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#F8E8B8] shrink-0" />
-          <span className="truncate">{photo.mesa_name}</span>
-        </span>
-
-        {rankBadge && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gradient-to-b from-[#FFF0BE] to-[#D4A843] text-[#2A0609] border border-white/70 shadow-md shrink-0">
+      {rankBadge && (
+        <div className="absolute top-2.5 right-2.5 z-10 pointer-events-none">
+          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#FFF0BE] to-[#D4A843] text-[#2A0609] border border-white/70 shadow-md">
             <Crown className="w-3 h-3" />
             <span>{rankBadge}</span>
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Barra inferior esmerilada con Me gusta, Comentarios y Hora */}
       <div className="absolute inset-x-0 bottom-0 z-10 pt-12 pb-2.5 px-2.5 bg-gradient-to-t from-black/90 via-black/45 to-transparent text-white">

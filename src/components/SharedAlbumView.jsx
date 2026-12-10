@@ -4,6 +4,7 @@ import { clusterPhotosByMoment, formatTimeShort } from '../lib/momentCluster.js'
 
 export default function SharedAlbumView({
   photos = [],
+  guestToken = '',
   sortMode = 'recent',
   onChangeSortMode,
   onOpenPhoto,
@@ -113,6 +114,7 @@ export default function SharedAlbumView({
                   <PhotoGridCard
                     key={photo.id}
                     photo={photo}
+                    isMine={Boolean(guestToken && photo.guest_token === guestToken)}
                     rankBadge={null}
                     onOpen={() => onOpenPhoto(photo.id, sortedPhotos)}
                     onToggleLike={(e) => {
@@ -141,6 +143,7 @@ export default function SharedAlbumView({
               <PhotoGridCard
                 key={photo.id}
                 photo={photo}
+                isMine={Boolean(guestToken && photo.guest_token === guestToken)}
                 rankBadge={rankBadge}
                 onOpen={() => onOpenPhoto(photo.id, sortedPhotos)}
                 onToggleLike={(e) => {
@@ -156,7 +159,7 @@ export default function SharedAlbumView({
   );
 }
 
-function PhotoGridCard({ photo, rankBadge, onOpen, onToggleLike }) {
+function PhotoGridCard({ photo, isMine = false, rankBadge, onOpen, onToggleLike }) {
   return (
     <article
       onClick={onOpen}
@@ -169,12 +172,22 @@ function PhotoGridCard({ photo, rankBadge, onOpen, onToggleLike }) {
         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
       />
 
-      {rankBadge && (
-        <div className="absolute top-2.5 right-2.5 z-10 pointer-events-none">
-          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#FFF0BE] to-[#D4A843] text-[#2A0609] border border-white/70 shadow-md">
-            <Crown className="w-3 h-3" />
-            <span>{rankBadge}</span>
-          </span>
+      {(isMine || rankBadge) && (
+        <div className="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-start justify-between gap-1.5 pointer-events-none">
+          {isMine ? (
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full text-[#F8E8B8] backdrop-blur-md bg-black/45 border border-white/25">
+              Tuya
+            </span>
+          ) : (
+            <span />
+          )}
+
+          {rankBadge && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#FFF0BE] to-[#D4A843] text-[#2A0609] border border-white/70 shadow-md">
+              <Crown className="w-3 h-3" />
+              <span>{rankBadge}</span>
+            </span>
+          )}
         </div>
       )}
 

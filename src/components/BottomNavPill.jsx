@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera, Images, User } from 'lucide-react';
+import { Camera, Images } from 'lucide-react';
 
 export default function BottomNavPill({ activeTab, onChangeTab, myPhotosCount = 0, maxQuota = 10 }) {
   const remaining = Math.max(0, maxQuota - myPhotosCount);
@@ -16,12 +16,6 @@ export default function BottomNavPill({ activeTab, onChangeTab, myPhotosCount = 
       label: 'Álbum',
       icon: Images,
       badge: null
-    },
-    {
-      id: 'profile',
-      label: 'Mis fotos',
-      icon: User,
-      badge: myPhotosCount > 0 ? String(myPhotosCount) : null
     }
   ];
 
@@ -39,7 +33,7 @@ export default function BottomNavPill({ activeTab, onChangeTab, myPhotosCount = 
               key={item.id}
               type="button"
               onClick={() => onChangeTab(item.id)}
-              className={`relative flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all active:scale-95 ${
+              className={`relative flex items-center justify-center gap-2 px-6 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all active:scale-95 ${
                 isActive
                   ? 'btn-glass-crimson text-white font-bold'
                   : 'text-stone-300 hover:text-white hover:bg-white/[0.08]'

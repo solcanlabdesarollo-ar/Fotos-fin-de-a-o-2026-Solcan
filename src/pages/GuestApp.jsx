@@ -12,14 +12,13 @@ import {
 } from '../lib/storageEngine.js';
 import SharedAlbumView from '../components/SharedAlbumView.jsx';
 import UploadView from '../components/UploadView.jsx';
-import GuestProfileView from '../components/GuestProfileView.jsx';
 import BottomNavPill from '../components/BottomNavPill.jsx';
 import PhotoLightbox from '../components/PhotoLightbox.jsx';
 import CollageModal from '../components/CollageModal.jsx';
 
 export default function GuestApp({ onNavigate }) {
   const [guestSession] = useState(() => loadGuestSession());
-  const [activeTab, setActiveTab] = useState('gallery'); // 'gallery' | 'upload' | 'profile'
+  const [activeTab, setActiveTab] = useState('gallery'); // 'gallery' | 'upload'
   const [photos, setPhotos] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -111,9 +110,7 @@ export default function GuestApp({ onNavigate }) {
   const headerTitle =
     activeTab === 'upload'
       ? 'Subir Fotografías'
-      : activeTab === 'profile'
-        ? 'Mis Recuerdos'
-        : 'Álbum de Gala';
+      : 'Álbum de Gala';
 
   return (
     <div className="gala-shell min-h-screen flex flex-col">
@@ -197,6 +194,7 @@ export default function GuestApp({ onNavigate }) {
             ) : (
               <SharedAlbumView
                 photos={photos}
+                guestToken={guestSession.guestToken}
                 sortMode={sortMode}
                 onChangeSortMode={setSortMode}
                 onOpenPhoto={(photoId, currentList) =>
@@ -216,19 +214,6 @@ export default function GuestApp({ onNavigate }) {
             maxQuota={MAX_PHOTOS_PER_GUEST}
             onUploadBatch={handleUploadBatch}
             onGoGallery={() => setActiveTab('gallery')}
-          />
-        )}
-
-        {activeTab === 'profile' && (
-          <GuestProfileView
-            guestSession={guestSession}
-            photos={photos}
-            maxQuota={MAX_PHOTOS_PER_GUEST}
-            onOpenPhoto={(photoId, currentList) =>
-              setLightboxState({ photoId, list: currentList })
-            }
-            onDeleteOwnPhoto={handleDeleteOwn}
-            onGoUpload={() => setActiveTab('upload')}
           />
         )}
       </main>

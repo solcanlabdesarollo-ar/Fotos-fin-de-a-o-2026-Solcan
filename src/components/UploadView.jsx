@@ -30,7 +30,7 @@ export default function UploadView({
     setErrorMsg('');
 
     if (slotsLeftForStaging <= 0) {
-      setErrorMsg(`Solo puedes subir hasta ${maxQuota} fotos activas. Borra alguna tuya en "Mis fotos" si deseas cambiarla.`);
+      setErrorMsg(`Solo puedes subir hasta ${maxQuota} fotos activas. Toca alguna foto tuya en el Álbum si deseas eliminarla y subir otra.`);
       return;
     }
 
@@ -287,7 +287,7 @@ export default function UploadView({
           </div>
         ) : (
           <div className="glass-subpanel rounded-2xl p-4 text-xs sm:text-sm text-[#F8E8B8] text-center">
-            Ya completaste tus {maxQuota} fotografías activas. Puedes administrar o reemplazar alguna desde <strong>Mis fotos</strong>.
+            Ya completaste tus {maxQuota} fotografías activas. Si deseas reemplazar alguna, ábrela en el <strong>Álbum</strong> y elimínala.
           </div>
         )}
 
@@ -385,7 +385,7 @@ export default function UploadView({
         )}
 
         <ul className="text-xs text-stone-400 space-y-1 list-disc pl-4 pt-1">
-          <li>Puedes administrar o retirar tus fotografías en cualquier momento desde "Mis fotos".</li>
+          <li>Puedes retirar cualquiera de tus fotografías tocándola directamente en el Álbum.</li>
           <li>Cada toma se publica al instante conservando el archivo original intacto.</li>
         </ul>
       </div>

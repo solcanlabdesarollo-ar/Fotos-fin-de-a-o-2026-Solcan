@@ -75,7 +75,7 @@ export default function SharedAlbumView({
               Inaugura el álbum de esta noche
             </h3>
             <p className="text-xs sm:text-sm text-stone-300/85 leading-relaxed">
-              Captura un momento con tu cámara o elige fotografías de tu galería para compartirlas al instante.
+              Captura un momento en vivo con tu cámara para compartirlo al instante.
             </p>
           </div>
           <button

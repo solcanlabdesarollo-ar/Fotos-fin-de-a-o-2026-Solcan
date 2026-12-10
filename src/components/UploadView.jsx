@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Camera, ImagePlus, UploadCloud, X, CheckCircle2, Sparkles, Film } from 'lucide-react';
+import { Camera, UploadCloud, X, CheckCircle2, Sparkles, Film } from 'lucide-react';
 import { preparePhotoWithoutQualityLoss, formatFileSize } from '../lib/imagePipeline.js';
 import { generateSafeUuid } from '../lib/guestSession.js';
 
@@ -10,7 +10,6 @@ export default function UploadView({
   onGoGallery
 }) {
   const cameraInputRef = useRef(null);
-  const galleryInputRef = useRef(null);
 
   const [stagedItems, setStagedItems] = useState([]);
   const [preparing, setPreparing] = useState(false);
@@ -208,14 +207,6 @@ export default function UploadView({
         onChange={handleFilesSelected}
         className="hidden"
       />
-      <input
-        ref={galleryInputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        onChange={handleFilesSelected}
-        className="hidden"
-      />
 
       <div className="glass-bevel-gold rounded-3xl p-5 sm:p-6 space-y-5">
         <div className="text-center">
@@ -255,29 +246,17 @@ export default function UploadView({
           </div>
         </div>
 
-        {/* Acciones principales: Cámara y Galería en cristal glossy */}
+        {/* Acción principal: Abrir Cámara en cristal rubí glossy */}
         {remainingQuota > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              disabled={slotsLeftForStaging <= 0 || preparing}
-              onClick={() => cameraInputRef.current?.click()}
-              className="btn-glass-crimson py-4 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2.5 disabled:opacity-50"
-            >
-              <Camera className="w-5 h-5" />
-              <span>Abrir Cámara</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={slotsLeftForStaging <= 0 || preparing}
-              onClick={() => galleryInputRef.current?.click()}
-              className="btn-glass-gold py-4 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2.5 disabled:opacity-50"
-            >
-              <ImagePlus className="w-5 h-5 text-[#F8E8B8]" />
-              <span>Elegir de Galería</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={slotsLeftForStaging <= 0 || preparing}
+            onClick={() => cameraInputRef.current?.click()}
+            className="btn-glass-crimson w-full py-4 px-5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 disabled:opacity-50"
+          >
+            <Camera className="w-5 h-5" />
+            <span>Abrir Cámara</span>
+          </button>
         ) : (
           <div className="glass-subpanel rounded-2xl p-4 text-xs sm:text-sm text-[#F8E8B8] text-center">
             Ya completaste tus {maxQuota} fotografías activas. Si deseas reemplazar alguna, ábrela en el <strong>Álbum</strong> y elimínala.
@@ -306,10 +285,10 @@ export default function UploadView({
               {slotsLeftForStaging > 0 && (
                 <button
                   type="button"
-                  onClick={() => galleryInputRef.current?.click()}
+                  onClick={() => cameraInputRef.current?.click()}
                   className="text-xs font-bold text-[#F8E8B8] hover:underline"
                 >
-                  + Agregar más
+                  + Tomar otra foto
                 </button>
               )}
             </div>

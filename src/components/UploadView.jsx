@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Camera, UploadCloud, X, CheckCircle2, Sparkles, Film } from 'lucide-react';
+import { Camera, UploadCloud, X, CheckCircle2, Sparkles, Film, Loader2 } from 'lucide-react';
 import { preparePhotoWithoutQualityLoss, formatFileSize } from '../lib/imagePipeline.js';
 import { generateSafeUuid } from '../lib/guestSession.js';
 
@@ -18,6 +18,7 @@ export default function UploadView({
   const [lastUploadedCount, setLastUploadedCount] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
 
+  const isUploading = step === 'uploading';
   const remainingQuota = Math.max(0, maxQuota - myPhotosCount);
   const slotsLeftForStaging = Math.max(0, remainingQuota - stagedItems.length);
 
@@ -59,6 +60,7 @@ export default function UploadView({
   };
 
   const handleRemoveStaged = (localId) => {
+    if (isUploading) return;
     setStagedItems((prev) => {
       const target = prev.find((item) => item.localId === localId);
       if (target?.prepared?.previewUrl) {
@@ -69,6 +71,7 @@ export default function UploadView({
   };
 
   const handleCaptionChange = (localId, text) => {
+    if (isUploading) return;
     setStagedItems((prev) =>
       prev.map((item) =>
         item.localId === localId ? { ...item, caption: text.slice(0, 200) } : item
@@ -77,16 +80,16 @@ export default function UploadView({
   };
 
   const handleStartUpload = async () => {
-    if (stagedItems.length === 0) return;
+    if (stagedItems.length === 0 || isUploading) return;
 
     setErrorMsg('');
     setStep('uploading');
-    setProgressPct(2);
+    setProgressPct(4);
 
     try {
       const count = stagedItems.length;
       await onUploadBatch(stagedItems, (pct) => {
-        setProgressPct(pct);
+        setProgressPct(Math.max(4, pct));
       });
       stagedItems.forEach((item) => {
         if (item?.prepared?.previewUrl) {
@@ -102,68 +105,12 @@ export default function UploadView({
     }
   };
 
-  if (step === 'uploading') {
-    const radius = 56;
-    const circumference = 2 * Math.PI * radius;
-    const dashOffset = circumference - (progressPct / 100) * circumference;
-
-    return (
-      <div className="glass-bevel-gold rounded-3xl p-8 sm:p-11 text-center space-y-6 my-4 animate-pop">
-        <div className="relative w-40 h-40 mx-auto rounded-full glass-subpanel flex items-center justify-center">
-          <svg className="w-36 h-36 -rotate-90" viewBox="0 0 140 140">
-            <defs>
-              <linearGradient id="galaGlassRing" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#F8E8B8" />
-                <stop offset="55%" stopColor="#E11D2E" />
-                <stop offset="100%" stopColor="#8B0D14" />
-              </linearGradient>
-            </defs>
-            <circle
-              cx="70"
-              cy="70"
-              r={radius}
-              stroke="rgba(255,255,255,0.12)"
-              strokeWidth="9"
-              fill="none"
-            />
-            <circle
-              cx="70"
-              cy="70"
-              r={radius}
-              stroke="url(#galaGlassRing)"
-              strokeWidth="9"
-              strokeLinecap="round"
-              fill="none"
-              strokeDasharray={circumference}
-              strokeDashoffset={dashOffset}
-              className="transition-all duration-300"
-            />
-          </svg>
-          <span className="absolute text-2xl font-extrabold bg-gradient-to-b from-white to-[#F8E8B8] bg-clip-text text-transparent">
-            {progressPct}%
-          </span>
-        </div>
-
-        <div className="space-y-1.5">
-          <p className="text-base sm:text-lg font-bold text-white">
-            {progressPct < 95
-              ? 'Subiendo tus fotografías...'
-              : 'Integrando recuerdos en el álbum de gala...'}
-          </p>
-          <p className="text-xs text-stone-300/80">
-            Mantén abierta esta pantalla un momento
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   if (step === 'done') {
     const newRemaining = Math.max(0, remainingQuota);
     return (
       <div className="glass-bevel-gold rounded-3xl p-7 sm:p-9 text-center space-y-5 my-4 animate-pop">
-        <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-300/45 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.45)] text-emerald-200 flex items-center justify-center">
-          <CheckCircle2 className="w-8 h-8" />
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-300/45 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.45)] text-emerald-200 flex items-center justify-center">
+          <CheckCircle2 className="w-7 h-7" />
         </div>
         <div className="space-y-1.5">
           <h3 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
@@ -189,7 +136,7 @@ export default function UploadView({
               onClick={() => setStep('select')}
               className="btn-glass-crystal w-full py-2.5 rounded-2xl text-xs font-semibold"
             >
-              Subir más fotografías (disponibles: {newRemaining})
+              Tomar otra fotografía (disponibles: {newRemaining})
             </button>
           )}
         </div>
@@ -198,7 +145,7 @@ export default function UploadView({
   }
 
   return (
-    <div className="space-y-4 pb-28 animate-pop">
+    <div className="space-y-4 pb-32 animate-pop">
       <input
         ref={cameraInputRef}
         type="file"
@@ -246,27 +193,30 @@ export default function UploadView({
           </div>
         </div>
 
-        {/* Acción principal: Abrir Cámara en cristal rubí glossy */}
+        {/* Acción principal: Abrir Cámara con indicador discreto al cargar captura */}
         {remainingQuota > 0 ? (
           <button
             type="button"
-            disabled={slotsLeftForStaging <= 0 || preparing}
+            disabled={slotsLeftForStaging <= 0 || preparing || isUploading}
             onClick={() => cameraInputRef.current?.click()}
-            className="btn-glass-crimson w-full py-4 px-5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 disabled:opacity-50"
+            className="btn-glass-crimson w-full py-4 px-5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 disabled:opacity-55"
           >
-            <Camera className="w-5 h-5" />
-            <span>Abrir Cámara</span>
+            {preparing ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin text-[#F8E8B8]" />
+                <span>Cargando captura...</span>
+              </>
+            ) : (
+              <>
+                <Camera className="w-5 h-5" />
+                <span>Abrir Cámara</span>
+              </>
+            )}
           </button>
         ) : (
           <div className="glass-subpanel rounded-2xl p-4 text-xs sm:text-sm text-[#F8E8B8] text-center">
             Ya completaste tus {maxQuota} fotografías activas. Si deseas reemplazar alguna, ábrela en el <strong>Álbum</strong> y elimínala.
           </div>
-        )}
-
-        {preparing && (
-          <p className="text-xs font-semibold text-center text-[#F8E8B8] animate-pulse">
-            Preparando fotografías...
-          </p>
         )}
 
         {errorMsg && (
@@ -275,14 +225,14 @@ export default function UploadView({
           </div>
         )}
 
-        {/* Cola de fotografías seleccionadas con pie de foto opcional */}
+        {/* Cola de fotografías seleccionadas con animación sutil integrada al subir */}
         {stagedItems.length > 0 && (
           <div className="space-y-3.5 pt-3 border-t border-white/10">
             <div className="flex items-center justify-between">
               <span className="text-xs sm:text-sm font-bold text-stone-100">
                 {stagedItems.length} {stagedItems.length === 1 ? 'fotografía lista' : 'fotografías listas'}
               </span>
-              {slotsLeftForStaging > 0 && (
+              {slotsLeftForStaging > 0 && !isUploading && (
                 <button
                   type="button"
                   onClick={() => cameraInputRef.current?.click()}
@@ -305,14 +255,20 @@ export default function UploadView({
                       alt="Vista previa"
                       className="w-full h-full object-cover"
                     />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveStaged(item.localId)}
-                      aria-label="Quitar foto"
-                      className="absolute top-1 right-1 z-10 w-6 h-6 rounded-full bg-black/70 hover:bg-red-600 border border-white/30 text-white flex items-center justify-center shadow"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
+                    {isUploading ? (
+                      <div className="absolute inset-0 z-10 bg-black/40 backdrop-blur-[1.5px] flex items-center justify-center">
+                        <Loader2 className="w-4 h-4 animate-spin text-[#F8E8B8]" />
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveStaged(item.localId)}
+                        aria-label="Quitar foto"
+                        className="absolute top-1 right-1 z-10 w-6 h-6 rounded-full bg-black/70 hover:bg-red-600 border border-white/30 text-white flex items-center justify-center shadow"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
 
                   <div className="flex-1 min-w-0 space-y-1.5">
@@ -329,10 +285,11 @@ export default function UploadView({
                     <textarea
                       rows={2}
                       maxLength={200}
+                      disabled={isUploading}
                       value={item.caption}
                       onChange={(e) => handleCaptionChange(item.localId, e.target.value)}
                       placeholder="Añadir dedicatoria o descripción opcional..."
-                      className="input-glass w-full text-sm p-2.5 rounded-xl resize-none"
+                      className="input-glass w-full text-sm p-2.5 rounded-xl resize-none disabled:opacity-60"
                     />
                     <p className="text-[11px] text-right text-stone-400">
                       {item.caption.length}/200
@@ -342,16 +299,32 @@ export default function UploadView({
               ))}
             </div>
 
+            {/* Botón Publicar con animación minimalista y filamento dorado de progreso */}
             <button
               type="button"
+              disabled={isUploading}
               onClick={handleStartUpload}
-              className="btn-glass-crimson w-full py-3.5 rounded-2xl text-sm sm:text-base font-bold flex items-center justify-center gap-2"
+              className="btn-glass-crimson relative w-full py-3.5 rounded-2xl text-sm sm:text-base font-bold flex items-center justify-center gap-2 disabled:cursor-wait"
             >
-              <UploadCloud className="w-5 h-5" />
-              <span>
-                Publicar {stagedItems.length} {stagedItems.length === 1 ? 'fotografía' : 'fotografías'}
-              </span>
-              <Sparkles className="w-4 h-4 text-[#F8E8B8]" />
+              {isUploading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-[#F8E8B8]" />
+                  <span>Subiendo… {progressPct}%</span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 bottom-0 h-[3px] bg-gradient-to-r from-[#F8E8B8] via-[#FFD875] to-[#F8E8B8] transition-all duration-300"
+                    style={{ width: `${Math.min(100, Math.max(6, progressPct))}%` }}
+                  />
+                </>
+              ) : (
+                <>
+                  <UploadCloud className="w-5 h-5" />
+                  <span>
+                    Publicar {stagedItems.length} {stagedItems.length === 1 ? 'fotografía' : 'fotografías'}
+                  </span>
+                  <Sparkles className="w-4 h-4 text-[#F8E8B8]" />
+                </>
+              )}
             </button>
           </div>
         )}

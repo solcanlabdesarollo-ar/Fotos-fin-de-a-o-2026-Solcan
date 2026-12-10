@@ -1,19 +1,19 @@
-# Álbum Compartido · Fiesta de Fin de Año 2026 — Solcan Lab
+# Álbum de Gala · Fiesta de Fin de Año 2026 — Solcan Lab
 
-Aplicación web móvil y responsiva para compartir fotografías en **calidad 100% original** organizadas por **Nombre de Mesa** durante la Fiesta de Fin de Año de Solcan Lab.
+Aplicación web móvil con estética de **vidrio biselado glossy** para capturar y compartir fotografías en vivo durante la Fiesta de Fin de Año de Solcan Lab.
 
 ## Características
-- **QR Único Universal:** Sin numerar mesas previamente; al escanear el código QR cada mesa registra su propio nombre (o se une con un toque a una mesa ya creada).
-- **Calidad 100% Original sin Pérdida:** Sube el archivo original intacto desde **Cámara directa** o **Galería múltiple** (hasta 10 fotos activas por dispositivo, pudiendo eliminar fotos propias para liberar espacio).
-- **Dinámica en Vivo:** Filtros por **Nombre de Mesa**, **Con más likes arriba 🏆**, **Más comentadas** y **Por momentos (Perspectivas)**, más visor oscuro con descarga original y comentarios.
+- **Acceso Directo sin Registro:** Al escanear el código QR, cualquier invitado entra directamente a **Subir** o explorar el **Álbum** sin formularios.
+- **Cámara en Vivo:** Captura directa desde la cámara del celular con animación minimalista de subida integrada (hasta 10 fotografías activas por dispositivo, con opción de retirar fotos propias desde el Álbum).
+- **Dinámica Interactiva:** Ordenamiento por recientes, podio de más votadas con ♥, más comentadas y agrupación automática por momentos de la noche, con visor inmersivo y comentarios.
 - **Extras del Evento:**
-  - `/admin`: Generador de **Tarjetones QR Navideños imprimibles**, podio de likes y moderación *(PIN por defecto: `solcan2026`)*.
-  - `/tv`: Modo **Mural en Vivo** para pantalla o proyector con QR integrado.
-  - Generador de **Postal Collage HD** descargable para WhatsApp.
+  - `/admin`: Generador de **Tarjetones QR de Gala imprimibles**, podio de likes y moderación *(PIN por defecto: `solcan2026`)*.
+  - `/tv`: Modo **Mural en Vivo** para pantalla o proyector con código QR integrado.
+  - Generador de **Postal Collage HD** descargable para compartir.
 
 ## Despliegue en Supabase + Vercel
-1. En un proyecto de **Supabase**, abre **SQL Editor** y ejecuta el contenido completo de `supabase/schema.sql`.
-2. Importa este repositorio en **Vercel** (Framework Preset: `Vite`) y agrega las variables de entorno:
+1. En **Supabase → SQL Editor**, ejecuta el contenido completo de `supabase/schema.sql`.
+2. En **Vercel → Settings → Environment Variables**, configura:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
    - `VITE_ADMIN_PIN` *(opcional, por defecto `solcan2026`)*
@@ -24,4 +24,3 @@ Aplicación web móvil y responsiva para compartir fotografías en **calidad 100
 npm install
 npm run dev
 ```
-*(Si no hay variables de Supabase configuradas en `.env`, funciona automáticamente en modo local guardando archivos originales en `local-data/`).*

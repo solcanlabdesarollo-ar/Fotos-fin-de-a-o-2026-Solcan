@@ -170,27 +170,21 @@ async function fetchAllSupabaseRows(buildQuery, pageSize = 1000, maxPages = 6) {
   return all;
 }
 
-/**
- * Obtiene todas las fotos, likes y comentarios activos (superando el tope de 1,000 filas por página).
- */
-export async function fetchAlbumState(guestToken = '', includeHidden = false) {
-  if (!IS_SUPABASE_CONFIGURED) {
-    if (import.meta.env.PROD) {
-      return { photos: [], mesas: [] };
-    }
-    const qs = new URLSearchParams({
-      guestToken: guestToken || '',
-      includeHidden: includeHidden ? '1' : '0'
-    });
-    const res = await fetch(`/api/local/state?${qs.toString()}`);
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || 'Error leyendo álbum local');
-    return {
-      photos: json.photos || [],
-      mesas: json.mesas || []
-    };
-  }
+let rpcAlbumUnavailableUntil = 0;
 
+function isMissingRpcError(err) {
+  if (!err) return false;
+  const code = String(err.code || '').toUpperCase();
+  const msg = String(err.message || '').toLowerCase();
+  return (
+    code === 'PGRST202' ||
+    code === '42883' ||
+    msg.includes('could not find the function') ||
+    msg.includes('does not exist')
+  );
+}
+
+async function fetchAlbumStateViaRestFallback(guestToken = '', includeHidden = false) {
   const [photosData, likesList, commentsList] = await Promise.all([
     fetchAllSupabaseRows(() => {
       let q = supabase
@@ -205,8 +199,6 @@ export async function fetchAlbumState(guestToken = '', includeHidden = false) {
     fetchAllSupabaseRows(() => supabase.from('fiesta_likes').select('photo_id, guest_token'), 1000, 15),
     fetchAllSupabaseRows(() => supabase.from('fiesta_comments').select('*').order('created_at', { ascending: true }), 1000, 6)
   ]);
-
-  const guestsList = [];
 
   const likesByPhoto = {};
   const likedByMeMap = {};
@@ -235,9 +227,6 @@ export async function fetchAlbumState(guestToken = '', includeHidden = false) {
   });
 
   const mesasSet = new Set();
-  guestsList.forEach((g) => {
-    if (g && g.mesa_name) mesasSet.add(g.mesa_name);
-  });
   enrichedPhotos.forEach((p) => {
     if (p && p.mesa_name && p.status === 'visible') mesasSet.add(p.mesa_name);
   });
@@ -246,6 +235,64 @@ export async function fetchAlbumState(guestToken = '', includeHidden = false) {
     photos: enrichedPhotos,
     mesas: Array.from(mesasSet)
   };
+}
+
+/**
+ * Obtiene todas las fotos, likes y comentarios activos en 1 sola llamada RPC (`get_fiesta_album_state`).
+ * Si el SQL aún no se ha aplicado en Supabase, cae de forma transparente al respaldo REST sin interrumpir el evento.
+ */
+export async function fetchAlbumState(guestToken = '', includeHidden = false) {
+  if (!IS_SUPABASE_CONFIGURED) {
+    if (import.meta.env.PROD) {
+      return { photos: [], mesas: [] };
+    }
+    const qs = new URLSearchParams({
+      guestToken: guestToken || '',
+      includeHidden: includeHidden ? '1' : '0'
+    });
+    const res = await fetch(`/api/local/state?${qs.toString()}`);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Error leyendo álbum local');
+    return {
+      photos: json.photos || [],
+      mesas: json.mesas || []
+    };
+  }
+
+  if (Date.now() >= rpcAlbumUnavailableUntil) {
+    try {
+      const rpcData = await withRetry(
+        async () => {
+          const { data, error } = await supabase.rpc('get_fiesta_album_state', {
+            p_guest_token: guestToken || '',
+            p_include_hidden: Boolean(includeHidden)
+          });
+          if (error) throw error;
+          return data;
+        },
+        {
+          attempts: 2,
+          baseDelayMs: 500,
+          shouldRetry: (err) => !isMissingRpcError(err)
+        }
+      );
+
+      if (rpcData && typeof rpcData === 'object' && Array.isArray(rpcData.photos)) {
+        return {
+          photos: rpcData.photos,
+          mesas: Array.isArray(rpcData.mesas) ? rpcData.mesas : []
+        };
+      }
+    } catch (err) {
+      if (isMissingRpcError(err)) {
+        rpcAlbumUnavailableUntil = Date.now() + 30000;
+      } else {
+        throw err;
+      }
+    }
+  }
+
+  return fetchAlbumStateViaRestFallback(guestToken, includeHidden);
 }
 
 /**

@@ -74,6 +74,7 @@ create table if not exists public.fiesta_photos (
 );
 
 create index if not exists idx_fiesta_photos_created on public.fiesta_photos (created_at desc);
+create index if not exists idx_fiesta_photos_status_created on public.fiesta_photos (status, created_at desc);
 create index if not exists idx_fiesta_photos_likes on public.fiesta_photos (likes_count desc);
 create index if not exists idx_fiesta_photos_taken on public.fiesta_photos (taken_at asc);
 create index if not exists idx_fiesta_photos_guest on public.fiesta_photos (guest_token);
@@ -86,6 +87,8 @@ create table if not exists public.fiesta_likes (
   primary key (photo_id, guest_token)
 );
 
+create index if not exists idx_fiesta_likes_guest_photo on public.fiesta_likes (guest_token, photo_id);
+
 -- 5. Tabla de Comentarios
 create table if not exists public.fiesta_comments (
   id uuid primary key default gen_random_uuid(),
@@ -96,6 +99,8 @@ create table if not exists public.fiesta_comments (
   body varchar(200) not null,
   created_at timestamptz not null default now()
 );
+
+create index if not exists idx_fiesta_comments_photo_created on public.fiesta_comments (photo_id, created_at asc);
 
 -- 6. Trigger para limitar cuota a máximo 10 fotos activas por dispositivo
 create or replace function public.enforce_fiesta_photo_quota()
@@ -167,7 +172,119 @@ create trigger trg_sync_fiesta_comments
 after insert or delete on public.fiesta_comments
 for each row execute function public.sync_fiesta_comments_count();
 
--- 8. RPC seguro para que cada autor pueda borrar únicamente sus propias fotos
+-- 8. RPCs del álbum (lectura consolidada única + borrado seguro por autor)
+create or replace function public.get_fiesta_album_state(
+  p_guest_token text default '',
+  p_include_hidden boolean default false
+)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with filtered_photos as (
+    select
+      p.id,
+      p.guest_token,
+      p.author_name,
+      p.mesa_name,
+      p.caption,
+      p.original_path,
+      p.original_url,
+      p.thumb_path,
+      p.thumb_url,
+      p.file_size_bytes,
+      p.mime_type,
+      p.width,
+      p.height,
+      p.orientation,
+      p.taken_at,
+      p.created_at,
+      p.likes_count,
+      p.status
+    from public.fiesta_photos p
+    where (p_include_hidden or p.status = 'visible')
+    order by p.created_at desc
+  ),
+  likes_agg as (
+    select
+      l.photo_id,
+      count(*)::integer as likes_count,
+      coalesce(bool_or(l.guest_token = p_guest_token), false) as liked_by_me
+    from public.fiesta_likes l
+    where l.photo_id in (select id from filtered_photos)
+    group by l.photo_id
+  ),
+  comments_agg as (
+    select
+      c.photo_id,
+      count(*)::integer as comments_count,
+      jsonb_agg(
+        jsonb_build_object(
+          'id', c.id,
+          'photo_id', c.photo_id,
+          'author_name', c.author_name,
+          'mesa_name', c.mesa_name,
+          'body', c.body,
+          'created_at', c.created_at
+        )
+        order by c.created_at asc
+      ) as comments
+    from public.fiesta_comments c
+    where c.photo_id in (select id from filtered_photos)
+    group by c.photo_id
+  ),
+  photo_rows as (
+    select
+      jsonb_build_object(
+        'id', fp.id,
+        'guest_token', case when coalesce(p_guest_token, '') <> '' and fp.guest_token = p_guest_token then fp.guest_token else '' end,
+        'author_name', fp.author_name,
+        'mesa_name', fp.mesa_name,
+        'caption', fp.caption,
+        'original_path', fp.original_path,
+        'original_url', fp.original_url,
+        'thumb_path', fp.thumb_path,
+        'thumb_url', fp.thumb_url,
+        'file_size_bytes', fp.file_size_bytes,
+        'mime_type', fp.mime_type,
+        'width', fp.width,
+        'height', fp.height,
+        'orientation', fp.orientation,
+        'taken_at', fp.taken_at,
+        'created_at', fp.created_at,
+        'status', fp.status,
+        'likes_count', coalesce(la.likes_count, 0),
+        'comments_count', coalesce(ca.comments_count, 0),
+        'liked_by_me', case when coalesce(p_guest_token, '') <> '' then coalesce(la.liked_by_me, false) else false end,
+        'comments', coalesce(ca.comments, '[]'::jsonb)
+      ) as item,
+      fp.created_at
+    from filtered_photos fp
+    left join likes_agg la on la.photo_id = fp.id
+    left join comments_agg ca on ca.photo_id = fp.id
+  )
+  select jsonb_build_object(
+    'photos', coalesce(
+      (select jsonb_agg(pr.item order by pr.created_at desc) from photo_rows pr),
+      '[]'::jsonb
+    ),
+    'mesas', coalesce(
+      (
+        select jsonb_agg(m.mesa_name order by m.mesa_name)
+        from (
+          select distinct fp.mesa_name
+          from filtered_photos fp
+          where fp.status = 'visible'
+            and coalesce(fp.mesa_name, '') <> ''
+        ) m
+      ),
+      '[]'::jsonb
+    )
+  );
+$$;
+
 create or replace function public.delete_own_fiesta_photo(p_photo_id uuid, p_guest_token text)
 returns boolean
 language plpgsql
@@ -226,7 +343,10 @@ grant select, insert, update, delete on public.fiesta_guests to anon, authentica
 grant select, insert, update, delete on public.fiesta_photos to anon, authenticated;
 grant select, insert, update, delete on public.fiesta_likes to anon, authenticated;
 grant select, insert, update, delete on public.fiesta_comments to anon, authenticated;
+grant execute on function public.get_fiesta_album_state(text, boolean) to anon, authenticated;
 grant execute on function public.delete_own_fiesta_photo(uuid, text) to anon, authenticated;
+
+notify pgrst, 'reload schema';
 
 -- 10. Activar Realtime para actualización automática en celulares y Modo TV
 do $$

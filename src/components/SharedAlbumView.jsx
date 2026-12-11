@@ -1,6 +1,8 @@
-import React, { useMemo } from 'react';
-import { Heart, MessageCircle, Camera, Sparkles, Clock, Crown, Images } from 'lucide-react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { Heart, MessageCircle, Camera, Sparkles, Clock, Crown, Images, ChevronDown } from 'lucide-react';
 import { clusterPhotosByMoment, formatTimeShort } from '../lib/momentCluster.js';
+
+const PAGE_SIZE = 24;
 
 export default function SharedAlbumView({
   photos = [],
@@ -12,6 +14,13 @@ export default function SharedAlbumView({
   onGoUpload,
   onOpenCollage
 }) {
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  // Al cambiar el ordenamiento vuelve a mostrar los primeros 24 para ahorrar ancho de banda y mantener fluidez
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [sortMode]);
+
   const sortedPhotos = useMemo(() => {
     const list = [...photos];
     if (sortMode === 'likes') {
@@ -24,10 +33,31 @@ export default function SharedAlbumView({
     return list;
   }, [photos, sortMode]);
 
+  const visiblePhotos = useMemo(
+    () => sortedPhotos.slice(0, visibleCount),
+    [sortedPhotos, visibleCount]
+  );
+
+  const remainingPhotosCount = Math.max(0, sortedPhotos.length - visiblePhotos.length);
+
   const momentClusters = useMemo(() => {
     if (sortMode !== 'moments') return [];
     return clusterPhotosByMoment(photos, 4);
   }, [photos, sortMode]);
+
+  const visibleMomentClusters = useMemo(() => {
+    if (sortMode !== 'moments') return [];
+    const out = [];
+    let count = 0;
+    for (let i = 0; i < momentClusters.length; i += 1) {
+      const c = momentClusters[i];
+      if (count >= visibleCount) break;
+      const take = c.photos.slice(0, visibleCount - count);
+      out.push({ ...c, photos: take });
+      count += take.length;
+    }
+    return out;
+  }, [momentClusters, sortMode, visibleCount]);
 
   return (
     <div className="space-y-4 pb-28">
@@ -89,10 +119,10 @@ export default function SharedAlbumView({
         </div>
       )}
 
-      {/* Vista agrupada "Por Momentos" */}
-      {sortMode === 'moments' && momentClusters.length > 0 && (
+      {/* Vista agrupada "Por Momentos" (carga progresiva por bloques de 24) */}
+      {sortMode === 'moments' && visibleMomentClusters.length > 0 && (
         <div className="space-y-5">
-          {momentClusters.map((cluster) => (
+          {visibleMomentClusters.map((cluster) => (
             <section
               key={cluster.id}
               className="glass-bevel rounded-3xl p-4 sm:p-5 space-y-3.5"
@@ -130,10 +160,10 @@ export default function SharedAlbumView({
         </div>
       )}
 
-      {/* Vista principal: Collage de fotos con marco Polaroid */}
-      {sortMode !== 'moments' && sortedPhotos.length > 0 && (
+      {/* Vista principal: Collage de fotos con marco Polaroid (carga progresiva de 24 en 24) */}
+      {sortMode !== 'moments' && visiblePhotos.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-6 sm:gap-x-6 sm:gap-y-8 pt-3 px-1">
-          {sortedPhotos.map((photo, index) => {
+          {visiblePhotos.map((photo, index) => {
             let rankBadge = null;
             if (sortMode === 'likes' && (photo.likes_count || 0) > 0) {
               if (index === 0) rankBadge = '#1';
@@ -155,6 +185,23 @@ export default function SharedAlbumView({
               />
             );
           })}
+        </div>
+      )}
+
+      {/* Botón elegante de carga progresiva cuando hay más de 24 fotografías */}
+      {remainingPhotosCount > 0 && (
+        <div className="pt-4 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+            className="btn-glass-gold px-6 py-3 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2"
+          >
+            <span>
+              Ver más recuerdos ({remainingPhotosCount}{' '}
+              {remainingPhotosCount === 1 ? 'restante' : 'restantes'})
+            </span>
+            <ChevronDown className="w-4 h-4 text-[#A9E9F3]" />
+          </button>
         </div>
       )}
     </div>

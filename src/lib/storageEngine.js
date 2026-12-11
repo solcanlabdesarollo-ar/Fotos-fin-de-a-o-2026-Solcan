@@ -589,8 +589,10 @@ export async function adminModeratePhoto({ photo, action }) {
 }
 
 /**
- * Suscripción en tiempo real con protección anti-saturación (debounce de 1.2s +
- * pausa automática en segundo plano + respaldo periódico cada 20s si cae Wi-Fi).
+ * Suscripción en tiempo real con blindaje anti-estampida para 150+ invitados:
+ * - Desfase aleatorio (jitter entre 2.0s y 4.2s) para distribuir consultas y no golpear Postgres a la vez.
+ * - Pausa automática si la pantalla está bloqueada o en segundo plano.
+ * - Respaldo periódico escalonado (24s–34s) si algún teléfono pierde WebSocket al cambiar entre Wi-Fi y 4G.
  */
 export function subscribeToAlbumChanges(onChange) {
   if (!IS_SUPABASE_CONFIGURED) {
@@ -603,11 +605,14 @@ export function subscribeToAlbumChanges(onChange) {
   let debounceTimer = null;
   const triggerDebounced = () => {
     if (document.hidden || typeof onChange !== 'function') return;
-    if (debounceTimer) clearTimeout(debounceTimer);
+    if (debounceTimer) return; // Evita resetear infinitamente durante ráfagas largas y agrupa toda la ventana
+    const jitterMs = 2000 + Math.floor(Math.random() * 2200);
     debounceTimer = setTimeout(() => {
       debounceTimer = null;
-      onChange();
-    }, 1200);
+      if (!document.hidden) {
+        onChange();
+      }
+    }, jitterMs);
   };
 
   const channelName = `fiesta-solcan-live-${generateSafeUuid().slice(0, 8)}`;
@@ -618,22 +623,30 @@ export function subscribeToAlbumChanges(onChange) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fiesta_comments' }, triggerDebounced)
     .subscribe();
 
-  // Respaldo silencioso cada 20s y al volver a la pestaña (por si el celular cambió de Wi-Fi a 4G)
+  // Respaldo silencioso escalonado (24s–34s) para que los dispositivos no consulten sincronizados
+  const pollIntervalMs = 24000 + Math.floor(Math.random() * 10000);
   const fallbackPoll = setInterval(() => {
     if (!document.hidden && typeof onChange === 'function') {
       onChange();
     }
-  }, 20000);
+  }, pollIntervalMs);
 
+  let wakeTimer = null;
   const onVisibility = () => {
     if (!document.hidden && typeof onChange === 'function') {
-      onChange();
+      if (wakeTimer) clearTimeout(wakeTimer);
+      const wakeJitter = 300 + Math.floor(Math.random() * 900);
+      wakeTimer = setTimeout(() => {
+        wakeTimer = null;
+        if (!document.hidden) onChange();
+      }, wakeJitter);
     }
   };
   document.addEventListener('visibilitychange', onVisibility);
 
   return () => {
     if (debounceTimer) clearTimeout(debounceTimer);
+    if (wakeTimer) clearTimeout(wakeTimer);
     clearInterval(fallbackPoll);
     document.removeEventListener('visibilitychange', onVisibility);
     supabase.removeChannel(channel);

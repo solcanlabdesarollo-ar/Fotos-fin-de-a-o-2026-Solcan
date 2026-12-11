@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import QRCode from 'qrcode';
 import { ArrowLeft, Heart, Pause, Play, Sparkles, Clock } from 'lucide-react';
 import { fetchAlbumState, subscribeToAlbumChanges } from '../lib/storageEngine.js';
@@ -23,12 +23,26 @@ export default function LiveTvScreen({ onNavigate }) {
       .catch(() => {});
   }, [albumUrl]);
 
+  const loadingRef = useRef(false);
+  const queuedRef = useRef(false);
+
   const loadPhotos = useCallback(async () => {
+    if (loadingRef.current) {
+      queuedRef.current = true;
+      return;
+    }
+    loadingRef.current = true;
     try {
       const data = await fetchAlbumState('', false);
       setPhotos(data.photos || []);
     } catch (_err) {
       // Continuar
+    } finally {
+      loadingRef.current = false;
+      if (queuedRef.current) {
+        queuedRef.current = false;
+        loadPhotos();
+      }
     }
   }, []);
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Tv, Shield, Sparkles, Camera } from 'lucide-react';
 import { loadGuestSession } from '../lib/guestSession.js';
 import {
@@ -27,7 +27,16 @@ export default function GuestApp({ onNavigate }) {
   const [lightboxState, setLightboxState] = useState({ photoId: null, list: [] });
   const [showCollage, setShowCollage] = useState(false);
 
+  const refreshInFlightRef = useRef(false);
+  const refreshQueuedRef = useRef(false);
+
   const refreshAlbum = useCallback(async () => {
+    // Blindaje single-flight: nunca encimar dos consultas de álbum al mismo tiempo por dispositivo
+    if (refreshInFlightRef.current) {
+      refreshQueuedRef.current = true;
+      return;
+    }
+    refreshInFlightRef.current = true;
     try {
       const data = await fetchAlbumState(guestSession.guestToken, false);
       setPhotos(data.photos || []);
@@ -35,6 +44,11 @@ export default function GuestApp({ onNavigate }) {
       // Silencioso en reintentos de fondo
     } finally {
       setLoading(false);
+      refreshInFlightRef.current = false;
+      if (refreshQueuedRef.current) {
+        refreshQueuedRef.current = false;
+        refreshAlbum();
+      }
     }
   }, [guestSession.guestToken]);
 

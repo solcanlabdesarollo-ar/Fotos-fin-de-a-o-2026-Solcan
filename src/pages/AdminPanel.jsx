@@ -29,6 +29,36 @@ const ADMIN_AUTH_KEY = 'solcan_fiesta_admin_unlocked';
 
 const TENT_THEMES = [
   {
+    id: 'lab-dna',
+    name: 'ADN & Destellos Lab',
+    badge: 'GALA FIN DE AÑO · SOLCAN LAB',
+    wideBg: '/posada-frame-lab-dna.jpg',
+    squareBg: '/posada-frame-lab-dna.jpg',
+    wideInset: 'inset-y-[18.5%] inset-x-[11.5%]',
+    squareInset: 'inset-y-[18.5%] inset-x-[11.5%]',
+    hasCornerBow: false
+  },
+  {
+    id: 'lab-molecules',
+    name: 'Moléculas & Luces Lab',
+    badge: 'GALA FIN DE AÑO · SOLCAN LAB',
+    wideBg: '/posada-frame-lab-molecules.jpg',
+    squareBg: '/posada-frame-lab-molecules.jpg',
+    wideInset: 'inset-y-[15%] inset-x-[9.5%]',
+    squareInset: 'inset-y-[15%] inset-x-[9.5%]',
+    hasCornerBow: false
+  },
+  {
+    id: 'lab-science',
+    name: 'Ciencia & Brindis Lab',
+    badge: 'GALA FIN DE AÑO · SOLCAN LAB',
+    wideBg: '/posada-frame-lab-science.jpg',
+    squareBg: '/posada-frame-lab-science.jpg',
+    wideInset: 'inset-y-[16.5%] inset-x-[10.5%]',
+    squareInset: 'inset-y-[16.5%] inset-x-[10.5%]',
+    hasCornerBow: false
+  },
+  {
     id: 'fireworks',
     name: 'Fuegos & Luces',
     badge: 'FIESTA DE FIN DE AÑO 2026',
@@ -104,7 +134,7 @@ export default function AdminPanel({ onNavigate }) {
   const [tab, setTab] = useState('qr'); // 'qr' | 'moderation'
   const [targetUrl, setTargetUrl] = useState(() => window.location.origin);
   const [tentLayout, setTentLayout] = useState('single'); // 'single' (1 grande Carta) | 'double' (2 medianos Carta)
-  const [tentThemeId, setTentThemeId] = useState('fireworks');
+  const [tentThemeId, setTentThemeId] = useState('lab-dna');
   const [qrSvgUrl, setQrSvgUrl] = useState('');
 
   const activeTheme = TENT_THEMES.find((t) => t.id === tentThemeId) || TENT_THEMES[0];

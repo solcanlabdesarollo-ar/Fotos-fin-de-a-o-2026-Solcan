@@ -183,14 +183,14 @@ export default function PhotoLightbox({
             type="button"
             disabled={downloading}
             onClick={handleDownloadOriginal}
-            title="Descargar archivo original sin pérdida"
+            title="Descargar fotografía en alta definición"
             className="flex flex-col items-center gap-1 active:scale-90 transition"
           >
             <span className="btn-glass-gold w-11 h-11 rounded-full flex items-center justify-center">
               <Download className="w-5 h-5 text-[#A9E9F3]" />
             </span>
             <span className="text-[11px] font-bold text-[#A9E9F3] drop-shadow">
-              {downloading ? '...' : 'Original'}
+              {downloading ? '...' : 'Guardar'}
             </span>
           </button>
 
@@ -220,7 +220,7 @@ export default function PhotoLightbox({
           <p className="text-[11px] text-slate-300/75">
             {formatTimeShort(photo.taken_at || photo.created_at)}
             {photo.width > 0 ? ` · ${photo.width}×${photo.height}px` : ''}
-            {photo.file_size_bytes > 0 ? ` · ${formatFileSize(photo.file_size_bytes)} (Original)` : ''}
+            {photo.file_size_bytes > 0 ? ` · ${formatFileSize(photo.file_size_bytes)}` : ''}
           </p>
         </div>
 

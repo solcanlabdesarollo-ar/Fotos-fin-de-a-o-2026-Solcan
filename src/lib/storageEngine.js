@@ -108,8 +108,22 @@ async function uploadToSupabaseStorageWithProgress(storagePath, blobOrFile, cont
   };
 }
 
+async function fetchAllSupabaseRows(buildQuery, pageSize = 1000, maxPages = 6) {
+  const all = [];
+  for (let page = 0; page < maxPages; page += 1) {
+    const from = page * pageSize;
+    const to = from + pageSize - 1;
+    const { data, error } = await buildQuery().range(from, to);
+    if (error) throw error;
+    const batch = data || [];
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return all;
+}
+
 /**
- * Obtiene todas las fotos, likes, comentarios y nombres de mesas activos.
+ * Obtiene todas las fotos, likes y comentarios activos (superando el tope de 1,000 filas por página).
  */
 export async function fetchAlbumState(guestToken = '', includeHidden = false) {
   if (!IS_SUPABASE_CONFIGURED) {
@@ -129,27 +143,22 @@ export async function fetchAlbumState(guestToken = '', includeHidden = false) {
     };
   }
 
-  let photoQuery = supabase
-    .from('fiesta_photos')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (!includeHidden) {
-    photoQuery = photoQuery.eq('status', 'visible');
-  }
-
-  const [photosRes, likesRes, commentsRes, guestsRes] = await Promise.all([
-    photoQuery,
-    supabase.from('fiesta_likes').select('photo_id, guest_token'),
-    supabase.from('fiesta_comments').select('*').order('created_at', { ascending: true }),
-    supabase.from('fiesta_guests').select('mesa_name')
+  const [photosData, likesList, commentsList] = await Promise.all([
+    fetchAllSupabaseRows(() => {
+      let q = supabase
+        .from('fiesta_photos')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!includeHidden) {
+        q = q.eq('status', 'visible');
+      }
+      return q;
+    }, 1000, 4),
+    fetchAllSupabaseRows(() => supabase.from('fiesta_likes').select('photo_id, guest_token'), 1000, 15),
+    fetchAllSupabaseRows(() => supabase.from('fiesta_comments').select('*').order('created_at', { ascending: true }), 1000, 6)
   ]);
 
-  if (photosRes.error) throw photosRes.error;
-
-  const likesList = likesRes.data || [];
-  const commentsList = commentsRes.data || [];
-  const guestsList = guestsRes.data || [];
+  const guestsList = [];
 
   const likesByPhoto = {};
   const likedByMeMap = {};
@@ -166,7 +175,7 @@ export async function fetchAlbumState(guestToken = '', includeHidden = false) {
     commentsByPhoto[c.photo_id].push(c);
   });
 
-  const enrichedPhotos = (photosRes.data || []).map((p) => {
+  const enrichedPhotos = (photosData || []).map((p) => {
     const pComments = commentsByPhoto[p.id] || [];
     return {
       ...p,

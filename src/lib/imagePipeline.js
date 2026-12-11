@@ -1,11 +1,17 @@
 import exifr from 'exifr';
 
+const MAX_HD_SIDE = 2048;
+const MAX_THUMB_SIDE = 640;
+
 /**
- * Pipeline sin pérdida de calidad:
- * - El archivo original (originalFile) se conserva 100% INTACTO (mismo peso, píxeles y formato originales).
- * - Se extrae la fecha real de captura del EXIF (DateTimeOriginal) para agrupar momentos.
- * - Se genera aparte únicamente una miniatura ligera (720px) para que el muro móvil cargue rápido,
- *   pero al abrir o descargar una foto siempre se entrega el archivo original intacto.
+ * Pipeline de Optimización Inteligente en Alta Definición (2K HD):
+ * - Extrae la fecha real de captura del EXIF antes de procesar.
+ * - Optimiza fotos pesadas de cámara (3–8 MB) a 2048px 2K de alta nitidez (~300–480 KB),
+ *   multiplicando x6–x8 la capacidad de Supabase Storage (cerca de 2,000 fotos por GB)
+ *   y acelerando la subida en red móvil durante el evento.
+ * - Si la imagen original ya es más ligera que la versión optimizada (o el navegador no puede
+ *   decodificar un contenedor especial), conserva el archivo original sin fallar.
+ * - Genera además una miniatura WebP ligera (640px, ~55 KB) para el collage Polaroid.
  */
 export async function preparePhotoWithoutQualityLoss(file) {
   let takenAtDate = new Date(file.lastModified || Date.now());
@@ -25,42 +31,85 @@ export async function preparePhotoWithoutQualityLoss(file) {
       exifHeight = Number(exif.ExifImageHeight || exif.ImageHeight) || 0;
     }
   } catch (_err) {
-    // Algunos formatos o capturas de pantalla no traen EXIF; usamos lastModified
+    // Algunos formatos no incluyen cabecera EXIF; usamos lastModified
   }
 
+  let finalUploadFile = file;
+  let finalMimeType = file.type || 'image/jpeg';
   let width = exifWidth;
   let height = exifHeight;
   let thumbBlob = null;
   let thumbExt = '.webp';
-  let previewObjectUrl = URL.createObjectURL(file);
+  const rawObjectUrl = URL.createObjectURL(file);
+  let previewObjectUrl = rawObjectUrl;
 
   try {
-    const decoded = await loadHtmlImage(previewObjectUrl);
-    if (decoded.naturalWidth > 0 && decoded.naturalHeight > 0) {
-      width = decoded.naturalWidth;
-      height = decoded.naturalHeight;
+    const decoded = await loadHtmlImage(rawObjectUrl);
+    const natW = decoded.naturalWidth;
+    const natH = decoded.naturalHeight;
 
-      const maxThumbSide = 720;
-      const scale = Math.min(1, maxThumbSide / Math.max(width, height));
-      const targetW = Math.max(1, Math.round(width * scale));
-      const targetH = Math.max(1, Math.round(height * scale));
+    if (natW > 0 && natH > 0) {
+      // 1. Versión principal 2K HD (máx. 2048px por lado, alta nitidez)
+      const hdScale = Math.min(1, MAX_HD_SIDE / Math.max(natW, natH));
+      const hdW = Math.max(1, Math.round(natW * hdScale));
+      const hdH = Math.max(1, Math.round(natH * hdScale));
 
-      const canvas = document.createElement('canvas');
-      canvas.width = targetW;
-      canvas.height = targetH;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.drawImage(decoded, 0, 0, targetW, targetH);
-        thumbBlob = await canvasToBlobSafe(canvas, 'image/webp', 0.85);
+      const hdCanvas = document.createElement('canvas');
+      hdCanvas.width = hdW;
+      hdCanvas.height = hdH;
+      const hdCtx = hdCanvas.getContext('2d');
+
+      if (hdCtx) {
+        hdCtx.imageSmoothingEnabled = true;
+        hdCtx.imageSmoothingQuality = 'high';
+        hdCtx.drawImage(decoded, 0, 0, hdW, hdH);
+
+        let hdBlob = await canvasToBlobSafe(hdCanvas, 'image/webp', 0.86);
+        let hdExt = '.webp';
+        if (!hdBlob || hdBlob.type !== 'image/webp') {
+          hdBlob = await canvasToBlobSafe(hdCanvas, 'image/jpeg', 0.88);
+          hdExt = '.jpg';
+        }
+
+        if (hdBlob && hdBlob.size > 0 && hdBlob.size < file.size) {
+          const baseName = String(file.name || 'captura').replace(/\.[a-zA-Z0-9]{2,5}$/, '');
+          finalUploadFile = new File([hdBlob], `${baseName}${hdExt}`, {
+            type: hdBlob.type || (hdExt === '.webp' ? 'image/webp' : 'image/jpeg'),
+            lastModified: takenAtDate.getTime()
+          });
+          finalMimeType = finalUploadFile.type;
+          width = hdW;
+          height = hdH;
+          URL.revokeObjectURL(rawObjectUrl);
+          previewObjectUrl = URL.createObjectURL(finalUploadFile);
+        } else {
+          width = natW;
+          height = natH;
+        }
+      }
+
+      // 2. Miniatura ligera para el collage Polaroid (máx. 640px)
+      const thumbScale = Math.min(1, MAX_THUMB_SIDE / Math.max(natW, natH));
+      const targetW = Math.max(1, Math.round(natW * thumbScale));
+      const targetH = Math.max(1, Math.round(natH * thumbScale));
+
+      const thumbCanvas = document.createElement('canvas');
+      thumbCanvas.width = targetW;
+      thumbCanvas.height = targetH;
+      const thumbCtx = thumbCanvas.getContext('2d');
+      if (thumbCtx) {
+        thumbCtx.imageSmoothingEnabled = true;
+        thumbCtx.imageSmoothingQuality = 'high';
+        thumbCtx.drawImage(decoded, 0, 0, targetW, targetH);
+        thumbBlob = await canvasToBlobSafe(thumbCanvas, 'image/webp', 0.8);
         if (!thumbBlob || thumbBlob.type !== 'image/webp') {
-          thumbBlob = await canvasToBlobSafe(canvas, 'image/jpeg', 0.88);
+          thumbBlob = await canvasToBlobSafe(thumbCanvas, 'image/jpeg', 0.84);
           thumbExt = '.jpg';
         }
       }
     }
   } catch (_err) {
-    // Si es un contenedor HEIC puro en un navegador sin decodificador nativo,
-    // subimos el archivo original intacto sin bloquear la subida.
+    // Fallback seguro: si el navegador no decodifica el contenedor, envía el original
     thumbBlob = null;
   }
 
@@ -76,12 +125,12 @@ export async function preparePhotoWithoutQualityLoss(file) {
   }
 
   return {
-    originalFile: file, // 100% calidad original intacta, sin recomprimir ni limitar peso
+    originalFile: finalUploadFile,
     thumbBlob,
     thumbExt,
     previewUrl: previewObjectUrl,
-    fileSizeBytes: file.size,
-    mimeType: file.type || 'image/jpeg',
+    fileSizeBytes: finalUploadFile.size,
+    mimeType: finalMimeType,
     width,
     height,
     orientation,

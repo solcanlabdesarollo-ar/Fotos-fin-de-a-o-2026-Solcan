@@ -133,6 +133,14 @@ export default function PhotoLightbox({
         <img
           src={photo.original_url}
           alt={photo.caption || 'Fotografía Solcan Lab'}
+          decoding="async"
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (!img.dataset.retried && photo.thumb_url && img.src !== photo.thumb_url) {
+              img.dataset.retried = '1';
+              img.src = photo.thumb_url;
+            }
+          }}
           className="max-h-full max-w-full object-contain rounded-2xl ring-1 ring-white/25 shadow-[0_26px_70px_rgba(0,0,0,0.88)]"
         />
 

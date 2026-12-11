@@ -128,6 +128,14 @@ export default function LiveTvScreen({ onNavigate }) {
               <img
                 src={mainPhoto.original_url}
                 alt={mainPhoto.caption || 'Foto en vivo'}
+                decoding="async"
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (!img.dataset.retried && mainPhoto.thumb_url && img.src !== mainPhoto.thumb_url) {
+                    img.dataset.retried = '1';
+                    img.src = mainPhoto.thumb_url;
+                  }
+                }}
                 className="max-h-full max-w-full object-contain"
               />
             </div>

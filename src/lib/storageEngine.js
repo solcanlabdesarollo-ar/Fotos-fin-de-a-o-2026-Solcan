@@ -71,36 +71,84 @@ function uploadBinaryWithProgress(url, blobOrFile, headers = {}, onProgress = nu
   });
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function withRetry(fn, { attempts = 3, baseDelayMs = 800, shouldRetry = () => true } = {}) {
+  let lastErr = null;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await fn(attempt);
+    } catch (err) {
+      lastErr = err;
+      if (attempt >= attempts || !shouldRetry(err)) {
+        throw err;
+      }
+      await sleep(baseDelayMs * attempt);
+    }
+  }
+  throw lastErr;
+}
+
 async function uploadToSupabaseStorageWithProgress(storagePath, blobOrFile, contentType, onProgress) {
   const cleanPath = storagePath.replace(/^\/+/, '');
+  const resolvedType = contentType || 'application/octet-stream';
 
-  // Compatibilidad tanto con nuevas Publishable Keys (sb_publishable_...) como con Legacy anon JWT (eyJ...)
-  if (!SUPABASE_ANON_KEY.startsWith('eyJ')) {
-    if (typeof onProgress === 'function') onProgress(0.35);
-    const { error } = await supabase.storage.from(BUCKET_NAME).upload(cleanPath, blobOrFile, {
-      contentType: contentType || 'application/octet-stream',
-      upsert: false
-    });
-    if (error) throw new Error(error.message || 'Error subiendo imagen a Supabase Storage');
-    if (typeof onProgress === 'function') onProgress(1);
-    const { data } = supabase.storage.from(BUCKET_NAME).getPublicUrl(cleanPath);
-    return {
-      path: cleanPath,
-      url: data.publicUrl
-    };
-  }
+  await withRetry(
+    async (attempt) => {
+      if (typeof onProgress === 'function') {
+        onProgress(attempt === 1 ? 0.35 : 0.25);
+      }
 
-  const endpoint = `${SUPABASE_URL}/storage/v1/object/${BUCKET_NAME}/${cleanPath}`;
-  await uploadBinaryWithProgress(
-    endpoint,
-    blobOrFile,
-    {
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      apikey: SUPABASE_ANON_KEY,
-      'Content-Type': contentType || 'application/octet-stream'
+      if (!SUPABASE_ANON_KEY.startsWith('eyJ')) {
+        const { error } = await supabase.storage.from(BUCKET_NAME).upload(cleanPath, blobOrFile, {
+          contentType: resolvedType,
+          cacheControl: '31536000',
+          upsert: false
+        });
+        if (error) {
+          const msg = String(error.message || '').toLowerCase();
+          // Si un reintento reporta "already exists", significa que el intento previo sí guardó el archivo
+          if (attempt > 1 && (msg.includes('already exists') || msg.includes('duplicate'))) {
+            return;
+          }
+          throw new Error(error.message || 'Error subiendo imagen a Supabase Storage');
+        }
+        return;
+      }
+
+      const endpoint = `${SUPABASE_URL}/storage/v1/object/${BUCKET_NAME}/${cleanPath}`;
+      try {
+        await uploadBinaryWithProgress(
+          endpoint,
+          blobOrFile,
+          {
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            apikey: SUPABASE_ANON_KEY,
+            'Content-Type': resolvedType,
+            'cache-control': 'max-age=31536000'
+          },
+          onProgress
+        );
+      } catch (err) {
+        const msg = String(err?.message || '').toLowerCase();
+        if (attempt > 1 && (msg.includes('already exists') || msg.includes('duplicate') || msg.includes('409'))) {
+          return;
+        }
+        throw err;
+      }
     },
-    onProgress
+    {
+      attempts: 3,
+      baseDelayMs: 900,
+      shouldRetry: (err) => {
+        const msg = String(err?.message || '').toLowerCase();
+        // No reintentar errores definitivos de permisos o cuota
+        return !msg.includes('row-level security') && !msg.includes('403') && !msg.includes('401');
+      }
+    }
   );
+
+  if (typeof onProgress === 'function') onProgress(1);
   const { data } = supabase.storage.from(BUCKET_NAME).getPublicUrl(cleanPath);
   return {
     path: cleanPath,
@@ -353,41 +401,59 @@ export async function uploadPreparedPhotosBatch({
       );
 
       if (item.prepared.thumbBlob) {
-        const thumbStoragePath = `thumbs/${fileId}${item.prepared.thumbExt || '.webp'}`;
-        thumbUploaded = await uploadToSupabaseStorageWithProgress(
-          thumbStoragePath,
-          item.prepared.thumbBlob,
-          item.prepared.thumbBlob.type || 'image/webp',
-          (frac) => reportItemProgress(0.85 + frac * 0.1)
-        );
+        try {
+          const thumbStoragePath = `thumbs/${fileId}${item.prepared.thumbExt || '.webp'}`;
+          thumbUploaded = await uploadToSupabaseStorageWithProgress(
+            thumbStoragePath,
+            item.prepared.thumbBlob,
+            item.prepared.thumbBlob.type || 'image/webp',
+            (frac) => reportItemProgress(0.85 + frac * 0.1)
+          );
+        } catch (_thumbErr) {
+          // Respaldo automático: si falla la miniatura, usar la imagen principal 2K optimizada sin abortar la publicación
+          thumbUploaded = origUploaded;
+        }
       } else {
         thumbUploaded = origUploaded;
       }
 
-      const { data, error } = await supabase
-        .from('fiesta_photos')
-        .insert({
-          guest_token: guestSession.guestToken,
-          author_name: (guestSession.displayName || 'Invitado').slice(0, 60),
-          mesa_name: (guestSession.mesaName || 'Gala 2026').slice(0, 60),
-          caption: (item.caption || '').trim().slice(0, 200),
-          original_path: origUploaded.path,
-          original_url: origUploaded.url,
-          thumb_path: thumbUploaded.path,
-          thumb_url: thumbUploaded.url,
-          file_size_bytes: item.prepared.fileSizeBytes,
-          mime_type: item.prepared.mimeType,
-          width: item.prepared.width,
-          height: item.prepared.height,
-          orientation: item.prepared.orientation,
-          taken_at: item.prepared.takenAt
-        })
-        .select()
-        .single();
+      const data = await withRetry(
+        async () => {
+          const { data: row, error } = await supabase
+            .from('fiesta_photos')
+            .insert({
+              guest_token: guestSession.guestToken,
+              author_name: (guestSession.displayName || 'Invitado').slice(0, 60),
+              mesa_name: (guestSession.mesaName || 'Gala 2026').slice(0, 60),
+              caption: (item.caption || '').trim().slice(0, 200),
+              original_path: origUploaded.path,
+              original_url: origUploaded.url,
+              thumb_path: thumbUploaded.path,
+              thumb_url: thumbUploaded.url,
+              file_size_bytes: item.prepared.fileSizeBytes,
+              mime_type: item.prepared.mimeType,
+              width: item.prepared.width,
+              height: item.prepared.height,
+              orientation: item.prepared.orientation,
+              taken_at: item.prepared.takenAt
+            })
+            .select()
+            .single();
 
-      if (error) {
-        throw new Error(error.message || 'No se pudo guardar la foto en el álbum.');
-      }
+          if (error) {
+            throw new Error(error.message || 'No se pudo guardar la foto en el álbum.');
+          }
+          return row;
+        },
+        {
+          attempts: 3,
+          baseDelayMs: 700,
+          shouldRetry: (err) => {
+            const msg = String(err?.message || '').toLowerCase();
+            return !msg.includes('límite de 10') && !msg.includes('row-level security');
+          }
+        }
+      );
       uploadedRecords.push(data);
       reportItemProgress(1);
     }
@@ -523,24 +589,53 @@ export async function adminModeratePhoto({ photo, action }) {
 }
 
 /**
- * Suscripción en tiempo real (Supabase Realtime o refresco periódico local)
+ * Suscripción en tiempo real con protección anti-saturación (debounce de 1.2s +
+ * pausa automática en segundo plano + respaldo periódico cada 20s si cae Wi-Fi).
  */
 export function subscribeToAlbumChanges(onChange) {
   if (!IS_SUPABASE_CONFIGURED) {
     const interval = setInterval(() => {
-      if (typeof onChange === 'function') onChange();
+      if (typeof onChange === 'function' && !document.hidden) onChange();
     }, 4000);
     return () => clearInterval(interval);
   }
 
+  let debounceTimer = null;
+  const triggerDebounced = () => {
+    if (document.hidden || typeof onChange !== 'function') return;
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      debounceTimer = null;
+      onChange();
+    }, 1200);
+  };
+
+  const channelName = `fiesta-solcan-live-${generateSafeUuid().slice(0, 8)}`;
   const channel = supabase
-    .channel('fiesta-solcan-live')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'fiesta_photos' }, () => onChange())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'fiesta_likes' }, () => onChange())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'fiesta_comments' }, () => onChange())
+    .channel(channelName)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fiesta_photos' }, triggerDebounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fiesta_likes' }, triggerDebounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fiesta_comments' }, triggerDebounced)
     .subscribe();
 
+  // Respaldo silencioso cada 20s y al volver a la pestaña (por si el celular cambió de Wi-Fi a 4G)
+  const fallbackPoll = setInterval(() => {
+    if (!document.hidden && typeof onChange === 'function') {
+      onChange();
+    }
+  }, 20000);
+
+  const onVisibility = () => {
+    if (!document.hidden && typeof onChange === 'function') {
+      onChange();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibility);
+
   return () => {
+    if (debounceTimer) clearTimeout(debounceTimer);
+    clearInterval(fallbackPoll);
+    document.removeEventListener('visibilitychange', onVisibility);
     supabase.removeChannel(channel);
   };
 }

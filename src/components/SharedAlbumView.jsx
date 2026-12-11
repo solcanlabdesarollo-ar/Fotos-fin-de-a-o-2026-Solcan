@@ -192,6 +192,21 @@ function PhotoGridCard({ photo, index = 0, isMine = false, rankBadge, onOpen, on
           src={photo.thumb_url || photo.original_url}
           alt={photo.caption || 'Recuerdo Solcan Lab'}
           loading="lazy"
+          decoding="async"
+          onError={(e) => {
+            const img = e.currentTarget;
+            const stage = img.dataset.retryStage || '0';
+            if (stage === '0' && photo.original_url && img.src !== photo.original_url) {
+              img.dataset.retryStage = '1';
+              img.src = photo.original_url;
+            } else if (stage !== '2') {
+              img.dataset.retryStage = '2';
+              const base = photo.original_url || photo.thumb_url;
+              if (base) {
+                img.src = `${base}${base.includes('?') ? '&' : '?'}r=${Date.now()}`;
+              }
+            }
+          }}
           className="w-full h-full object-cover"
         />
 

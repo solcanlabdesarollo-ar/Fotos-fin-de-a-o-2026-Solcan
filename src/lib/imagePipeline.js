@@ -70,6 +70,9 @@ export async function preparePhotoWithoutQualityLoss(file) {
           hdBlob = await canvasToBlobSafe(hdCanvas, 'image/jpeg', 0.88);
           hdExt = '.jpg';
         }
+        // Liberar memoria GPU inmediatamente (clave en iPhone y Android de gama media)
+        hdCanvas.width = 0;
+        hdCanvas.height = 0;
 
         if (hdBlob && hdBlob.size > 0 && hdBlob.size < file.size) {
           const baseName = String(file.name || 'captura').replace(/\.[a-zA-Z0-9]{2,5}$/, '');
@@ -106,6 +109,8 @@ export async function preparePhotoWithoutQualityLoss(file) {
           thumbBlob = await canvasToBlobSafe(thumbCanvas, 'image/jpeg', 0.84);
           thumbExt = '.jpg';
         }
+        thumbCanvas.width = 0;
+        thumbCanvas.height = 0;
       }
     }
   } catch (_err) {

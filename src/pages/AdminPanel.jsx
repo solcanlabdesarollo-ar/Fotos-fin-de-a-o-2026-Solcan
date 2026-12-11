@@ -40,7 +40,7 @@ export default function AdminPanel({ onNavigate }) {
 
   const [tab, setTab] = useState('qr'); // 'qr' | 'moderation'
   const [targetUrl, setTargetUrl] = useState(() => window.location.origin);
-  const [copiesCount, setCopiesCount] = useState(4);
+  const [tentLayout, setTentLayout] = useState('single'); // 'single' (1 grande Carta) | 'double' (2 medianos Carta)
   const [qrSvgUrl, setQrSvgUrl] = useState('');
 
   const [photos, setPhotos] = useState([]);
@@ -49,8 +49,9 @@ export default function AdminPanel({ onNavigate }) {
   useEffect(() => {
     const cleanUrl = targetUrl.trim() || window.location.origin;
     QRCode.toDataURL(cleanUrl, {
-      width: 420,
+      width: 600,
       margin: 1,
+      errorCorrectionLevel: 'H',
       color: { dark: '#08006D', light: '#FFFFFF' }
     })
       .then(setQrSvgUrl)
@@ -145,7 +146,7 @@ export default function AdminPanel({ onNavigate }) {
     .sort((a, b) => (b.likes_count || 0) - (a.likes_count || 0));
 
   return (
-    <div className="gala-shell min-h-screen pb-16">
+    <div className="gala-shell min-h-screen pb-16 print:pb-0">
       {/* Barra superior en cristal biselado (oculta al imprimir) */}
       <header className="no-print glass-header sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -182,7 +183,7 @@ export default function AdminPanel({ onNavigate }) {
         </div>
       </header>
 
-      <div className="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+      <div className="print-reset max-w-6xl mx-auto px-4 pt-5 space-y-5 print:space-y-0">
         {/* Selector de pestaña (oculto al imprimir) */}
         <div className="no-print glass-bevel flex flex-wrap items-center justify-between gap-2.5 p-2 rounded-2xl">
           <div className="flex flex-wrap gap-2">
@@ -223,115 +224,143 @@ export default function AdminPanel({ onNavigate }) {
           )}
         </div>
 
-        {/* PESTAÑA 1: TARJETÓN QR UNIVERSAL IMPRIMIBLE */}
+        {/* PESTAÑA 1: CABALLETE QR TAMAÑO CARTA PARA HOJA OPALINA (DOBLE CARA AL DOBLAR) */}
         {tab === 'qr' && (
-          <div className="space-y-6">
-            <div className="no-print glass-bevel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
-              <div className="flex-1 space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
-                  URL de destino del código QR (automática en Vercel):
-                </label>
-                <input
-                  type="text"
-                  value={targetUrl}
-                  onChange={(e) => setTargetUrl(e.target.value)}
-                  className="input-glass w-full text-sm px-4 py-2.5 rounded-xl"
-                />
-              </div>
+          <div className="space-y-5 print:space-y-0">
+            <div className="no-print glass-bevel rounded-2xl p-4 sm:p-5 space-y-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
+                <div className="flex-1 space-y-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
+                    URL del código QR (automática en Vercel):
+                  </label>
+                  <input
+                    type="text"
+                    value={targetUrl}
+                    onChange={(e) => setTargetUrl(e.target.value)}
+                    className="input-glass w-full text-sm px-4 py-2.5 rounded-xl"
+                  />
+                </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
-                  Tarjetones por hoja
-                </label>
-                <select
-                  value={copiesCount}
-                  onChange={(e) => setCopiesCount(Number(e.target.value))}
-                  className="select-glass text-sm px-3.5 py-2.5 rounded-xl font-semibold"
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
+                    Formato en Hoja Carta (Opalina)
+                  </label>
+                  <select
+                    value={tentLayout}
+                    onChange={(e) => setTentLayout(e.target.value)}
+                    className="select-glass text-sm px-3.5 py-2.5 rounded-xl font-semibold"
+                  >
+                    <option value="single">1 caballete grande (solo doblar)</option>
+                    <option value="double">2 caballetes medianos (cortar y doblar)</option>
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="btn-glass-crimson px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 shrink-0"
                 >
-                  <option value={1}>1 grande</option>
-                  <option value={2}>2 por hoja</option>
-                  <option value={4}>4 por hoja</option>
-                </select>
+                  <Printer className="w-4 h-4" />
+                  <span>Imprimir Hoja Carta</span>
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="btn-glass-crimson px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2"
-              >
-                <Printer className="w-4 h-4" />
-                <span>Imprimir Tarjetones</span>
-              </button>
+              <p className="text-xs text-slate-300/85 leading-relaxed">
+                <strong className="text-[#A9E9F3]">Armado en opalina Carta (8.5&quot; × 11&quot;):</strong> La mitad superior viene invertida a 180° a propósito para que, al doblar por la línea central punteada, el código QR quede derecho <strong>de lado a lado</strong>. Dobla las dos pestañas hacia adentro y pégalas en la base. Al imprimir elige <em>Tamaño: Carta · Escala: 100% · Gráficos de fondo activados</em>.
+              </p>
             </div>
 
-            <div
-              className={`grid gap-6 ${
-                copiesCount === 1
-                  ? 'grid-cols-1 max-w-sm mx-auto'
-                  : 'grid-cols-1 sm:grid-cols-2'
-              }`}
-            >
-              {Array.from({ length: copiesCount }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="print-card rounded-3xl p-4 shadow-2xl border border-[#A855F7]/50"
-                  style={{
-                    background: 'linear-gradient(135deg, #5AD0DF 0%, #7D7ED6 48%, #A81ACA 100%)'
-                  }}
-                >
-                  <div className="bg-[#FFFFFF] text-slate-900 rounded-2xl p-6 text-center space-y-3.5 relative overflow-hidden border border-[#A855F7]">
-                    <div
-                      className="absolute -right-10 top-4 w-36 py-1 text-xs font-extrabold text-white shadow"
-                      style={{ background: 'linear-gradient(90deg, #5AD0DF, #A81ACA)', transform: 'rotate(38deg)' }}
-                    >
-                      2026
-                    </div>
+            {/* HOJA CARTA EXACTA (215.9 mm × 279.4 mm) */}
+            <div className="letter-tent-sheet">
+              {tentLayout === 'single' ? (
+                <div className="flex-1 flex flex-col">
+                  {/* Pestaña base superior (13%) */}
+                  <div className="h-[13%] flex flex-col items-center justify-center border-b border-dashed border-slate-400 text-center px-4">
+                    <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                      ▲ Doblar hacia adentro · Pestaña de base (pegar con la pestaña inferior) ▲
+                    </span>
+                  </div>
 
-                    <div>
-                      <p className="text-[11px] font-extrabold tracking-[0.3em] uppercase text-[#3B2FB8]">
-                        ÁLBUM DE GALA
-                      </p>
-                      <h2 className="font-script italic text-4xl font-bold text-[#08006D] leading-tight mt-0.5">
-                        Captura la fiesta
-                      </h2>
-                      <div
-                        className="inline-block mt-2.5 px-4 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase text-white"
-                        style={{
-                          background: 'linear-gradient(90deg, #08006D, #6D3FD8, #08006D)',
-                          border: '1px solid #A855F7'
-                        }}
-                      >
-                        COMPARTE TUS RECUERDOS DE LA NOCHE
-                      </div>
-                    </div>
-
-                    <p className="text-xs text-slate-600 leading-relaxed max-w-xs mx-auto">
-                      Escanea el código QR con tu cámara y sube al instante tus mejores fotografías de nuestra Fiesta de Fin de Año, sin registros.
-                    </p>
-
-                    <div className="inline-block p-3 rounded-2xl bg-white border-2 border-[#A855F7] shadow-sm">
-                      {qrSvgUrl && (
-                        <img
-                          src={qrSvgUrl}
-                          alt="Código QR Álbum Solcan Lab"
-                          className="w-44 h-44 mx-auto"
-                        />
-                      )}
-                    </div>
-
-                    <p className="text-xs font-semibold text-[#3B2FB8]">
-                      Vota con ♥ por tus fotografías favoritas durante la velada
-                    </p>
-
-                    <div className="pt-3 border-t border-slate-200 space-y-1.5">
-                      <img src="/solcan-logo.png" alt="Solcan Lab" className="h-10 w-auto mx-auto" />
-                      <p className="text-xs text-slate-500 font-medium">
-                        Fiesta de Fin de Año · Sábado 12 de diciembre
-                      </p>
+                  {/* Cara posterior (37% · rotada 180° para quedar derecha al doblar en triángulo) */}
+                  <div className="h-[37%] py-2 flex">
+                    <div className="w-full h-full rotate-180">
+                      <TentFaceWide qrSvgUrl={qrSvgUrl} />
                     </div>
                   </div>
+
+                  {/* Línea de doblez superior (cresta del triángulo) */}
+                  <div className="relative flex items-center justify-between border-t border-dashed border-[#7D7ED6] my-0">
+                    <span className="text-[8px] font-bold uppercase tracking-widest text-[#7D7ED6] bg-white pr-2 -mt-2">
+                      ▸ Doblar aquí (cresta)
+                    </span>
+                    <span className="text-[8px] font-bold uppercase tracking-widest text-[#7D7ED6] bg-white pl-2 -mt-2">
+                      Doblar aquí (cresta) ◂
+                    </span>
+                  </div>
+
+                  {/* Cara frontal (37% · derecha) */}
+                  <div className="h-[37%] py-2 flex">
+                    <div className="w-full h-full">
+                      <TentFaceWide qrSvgUrl={qrSvgUrl} />
+                    </div>
+                  </div>
+
+                  {/* Pestaña base inferior (13%) */}
+                  <div className="h-[13%] flex flex-col items-center justify-center border-t border-dashed border-slate-400 text-center px-4">
+                    <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                      ▼ Doblar hacia adentro · Pegar aquí con cinta o pegamento (Base) ▼
+                    </span>
+                  </div>
                 </div>
-              ))}
+              ) : (
+                <div className="flex-1 grid grid-cols-2">
+                  {[0, 1].map((col) => (
+                    <div
+                      key={col}
+                      className={`flex flex-col h-full ${
+                        col === 0
+                          ? 'pr-2.5 border-r border-dashed border-slate-400'
+                          : 'pl-2.5'
+                      }`}
+                    >
+                      {/* Pestaña base superior */}
+                      <div className="h-[13%] flex items-center justify-center border-b border-dashed border-slate-400 text-center px-1">
+                        <span className="text-[8px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                          ▲ Doblar base hacia adentro ▲
+                        </span>
+                      </div>
+
+                      {/* Cara posterior (180°) */}
+                      <div className="h-[37%] py-1.5 flex">
+                        <div className="w-full h-full rotate-180">
+                          <TentFaceSquare qrSvgUrl={qrSvgUrl} />
+                        </div>
+                      </div>
+
+                      {/* Cresta de doblez */}
+                      <div className="flex items-center justify-center border-t border-dashed border-[#7D7ED6]">
+                        <span className="text-[7px] font-bold uppercase tracking-widest text-[#7D7ED6] bg-white px-2 -mt-1.5">
+                          Doblar aquí (parte superior)
+                        </span>
+                      </div>
+
+                      {/* Cara frontal */}
+                      <div className="h-[37%] py-1.5 flex">
+                        <div className="w-full h-full">
+                          <TentFaceSquare qrSvgUrl={qrSvgUrl} />
+                        </div>
+                      </div>
+
+                      {/* Pestaña base inferior */}
+                      <div className="h-[13%] flex items-center justify-center border-t border-dashed border-slate-400 text-center px-1">
+                        <span className="text-[8px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                          ▼ Doblar y pegar en la base ▼
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -469,6 +498,106 @@ export default function AdminPanel({ onNavigate }) {
           onClose={() => setShowCollage(false)}
         />
       )}
+    </div>
+  );
+}
+
+
+function TentFaceWide({ qrSvgUrl }) {
+  return (
+    <div className="w-full h-full bg-white rounded-xl border-[2.5px] border-[#08006D] overflow-hidden flex flex-col">
+      <div
+        className="h-2 w-full shrink-0"
+        style={{ background: 'linear-gradient(90deg, #5AD0DF 0%, #7D7ED6 50%, #A81ACA 100%)' }}
+      />
+      <div className="flex-1 flex items-center justify-between gap-5 px-6 py-4">
+        {/* Columna izquierda: Identidad Solcan Lab y llamada a la acción */}
+        <div className="flex-1 flex flex-col justify-between h-full py-1 text-left">
+          <div className="space-y-2">
+            <img src="/solcan-logo.png" alt="Solcan Lab" className="h-11 w-auto object-contain" />
+            <div
+              className="inline-block px-3 py-0.5 rounded-full text-[10px] font-extrabold tracking-[0.18em] uppercase text-white"
+              style={{ background: 'linear-gradient(90deg, #08006D 0%, #6D3FD8 100%)' }}
+            >
+              FIESTA DE FIN DE AÑO 2026
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <h2 className="font-script italic text-3xl sm:text-4xl font-bold text-[#08006D] leading-tight">
+              Captura la fiesta
+            </h2>
+            <p className="text-xs sm:text-[13px] text-slate-700 leading-snug max-w-xs">
+              Escanea el código QR con tu cámara y sube tus fotografías al instante al álbum en vivo.
+            </p>
+          </div>
+
+          <p className="text-[11px] font-bold text-[#6D3FD8] tracking-wide">
+            ♥ Vota por tus fotos favoritas durante la velada
+          </p>
+        </div>
+
+        {/* Columna derecha: Código QR grande de alto contraste */}
+        <div className="h-full flex flex-col items-center justify-center shrink-0">
+          <div className="p-2.5 rounded-2xl bg-white border-2 border-[#08006D] shadow-sm">
+            {qrSvgUrl && (
+              <img
+                src={qrSvgUrl}
+                alt="Código QR Álbum Solcan Lab"
+                className="w-40 h-40 sm:w-48 sm:h-48 print:w-[58mm] print:h-[58mm] object-contain"
+              />
+            )}
+          </div>
+          <span className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#08006D]">
+            ESCANEA CON TU CÁMARA
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TentFaceSquare({ qrSvgUrl }) {
+  return (
+    <div className="w-full h-full bg-white rounded-xl border-[2.5px] border-[#08006D] overflow-hidden flex flex-col">
+      <div
+        className="h-1.5 w-full shrink-0"
+        style={{ background: 'linear-gradient(90deg, #5AD0DF 0%, #7D7ED6 50%, #A81ACA 100%)' }}
+      />
+      <div className="flex-1 flex flex-col items-center justify-between px-3 py-2.5 text-center">
+        <div className="w-full flex items-center justify-between gap-2">
+          <img src="/solcan-logo.png" alt="Solcan Lab" className="h-7 w-auto object-contain" />
+          <span
+            className="px-2 py-0.5 rounded-full text-[9px] font-extrabold tracking-widest text-white"
+            style={{ background: 'linear-gradient(90deg, #08006D, #A81ACA)' }}
+          >
+            2026
+          </span>
+        </div>
+
+        <h2 className="font-script italic text-xl sm:text-2xl font-bold text-[#08006D] leading-none">
+          Captura la fiesta
+        </h2>
+
+        <div className="p-1.5 rounded-xl bg-white border-2 border-[#08006D]">
+          {qrSvgUrl && (
+            <img
+              src={qrSvgUrl}
+              alt="Código QR Álbum Solcan Lab"
+              className="w-32 h-32 sm:w-36 sm:h-36 print:w-[44mm] print:h-[44mm] object-contain"
+            />
+          )}
+        </div>
+
+        <div className="space-y-0.5">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#08006D]">
+            ESCANEA CON TU CÁMARA
+          </p>
+          <p className="text-[9px] font-semibold text-[#6D3FD8]">
+            Sube tus fotos y vota ♥ · Álbum en vivo
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

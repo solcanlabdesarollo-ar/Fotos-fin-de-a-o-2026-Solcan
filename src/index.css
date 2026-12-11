@@ -505,20 +505,71 @@
   }
 }
 
+/* ==========================================================================
+   HOJA CARTA PARA CABALLETE QR EN OPALINA (8.5 × 11 in · 215.9 × 279.4 mm)
+   ========================================================================== */
+.letter-tent-sheet {
+  width: 100%;
+  max-width: 780px;
+  aspect-ratio: 8.5 / 11;
+  background: #ffffff;
+  color: #08006d;
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    0 28px 65px -16px rgba(2, 1, 20, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
 @media print {
+  @page {
+    size: letter portrait;
+    margin: 0;
+  }
   html {
     color-scheme: light;
+    width: 215.9mm;
+    height: 279.4mm;
   }
+  html,
   body,
   .gala-shell {
+    margin: 0 !important;
+    padding: 0 !important;
     background: #ffffff !important;
     color: #0f172a !important;
+    min-height: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   .gala-shell::before {
     display: none !important;
   }
   .no-print {
     display: none !important;
+  }
+  .print-reset {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .letter-tent-sheet {
+    width: 215.9mm !important;
+    max-width: none !important;
+    height: 279.4mm !important;
+    aspect-ratio: auto !important;
+    padding: 6.5mm 7.5mm !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    overflow: hidden !important;
   }
   .print-card {
     break-inside: avoid;

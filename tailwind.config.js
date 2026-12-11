@@ -20,6 +20,7 @@ export default {
       },
       fontFamily: {
         script: ['"Playfair Display"', 'Georgia', '"Times New Roman"', 'serif'],
+        calligraphy: ['"Great Vibes"', '"Playfair Display"', 'cursive'],
         hand: ['Caveat', '"Segoe Print"', 'cursive'],
         sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif']
       }

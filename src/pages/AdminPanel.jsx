@@ -41,6 +41,8 @@ export default function AdminPanel({ onNavigate }) {
   const [pinError, setPinError] = useState('');
 
   const [tab, setTab] = useState('qr'); // 'qr' | 'moderation'
+  const [cardType, setCardType] = useState('qr'); // 'qr' | 'reserved'
+  const [reservedSubtitle, setReservedSubtitle] = useState('');
   const [targetUrl, setTargetUrl] = useState(() => window.location.origin);
   const [tentLayout, setTentLayout] = useState('single'); // 'single' (1 grande Carta) | 'double' (2 medianos Carta)
   const [qrSvgUrl, setQrSvgUrl] = useState('');
@@ -230,18 +232,63 @@ export default function AdminPanel({ onNavigate }) {
         {tab === 'qr' && (
           <div className="space-y-5 print:space-y-0">
             <div className="no-print glass-bevel rounded-2xl p-4 sm:p-5 space-y-3.5">
+              {/* Selector rápido: Caballete con QR vs Caballete "Reservado" */}
+              <div className="flex flex-wrap items-center gap-2 pb-1 border-b border-white/10">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85 mr-1">
+                  Tipo de caballete:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCardType('qr')}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${
+                    cardType === 'qr'
+                      ? 'btn-glass-crimson text-white'
+                      : 'btn-glass-crystal text-slate-200'
+                  }`}
+                >
+                  QR del Álbum
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCardType('reserved')}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${
+                    cardType === 'reserved'
+                      ? 'btn-glass-crimson text-white'
+                      : 'btn-glass-crystal text-slate-200'
+                  }`}
+                >
+                  Mesa «Reservado»
+                </button>
+              </div>
+
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
-                <div className="flex-1 space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
-                    URL del código QR (automática en Vercel):
-                  </label>
-                  <input
-                    type="text"
-                    value={targetUrl}
-                    onChange={(e) => setTargetUrl(e.target.value)}
-                    className="input-glass w-full text-sm px-4 py-2.5 rounded-xl"
-                  />
-                </div>
+                {cardType === 'qr' ? (
+                  <div className="flex-1 space-y-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
+                      URL del código QR (automática en Vercel):
+                    </label>
+                    <input
+                      type="text"
+                      value={targetUrl}
+                      onChange={(e) => setTargetUrl(e.target.value)}
+                      className="input-glass w-full text-sm px-4 py-2.5 rounded-xl"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex-1 space-y-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
+                      Subtítulo opcional debajo de «Reservado» (déjalo vacío para solo mostrar Reservado):
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={40}
+                      value={reservedSubtitle}
+                      onChange={(e) => setReservedSubtitle(e.target.value)}
+                      placeholder="Ej. Mesa 1 · Dirección (opcional)"
+                      className="input-glass w-full text-sm px-4 py-2.5 rounded-xl"
+                    />
+                  </div>
+                )}
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
@@ -268,7 +315,7 @@ export default function AdminPanel({ onNavigate }) {
               </div>
 
               <p className="text-xs text-slate-300/85 leading-relaxed">
-                <strong className="text-[#A9E9F3]">Armado en opalina Carta (8.5&quot; × 11&quot;):</strong> La mitad superior viene invertida a 180° a propósito para que, al doblar por la línea central punteada, el código QR quede derecho <strong>de lado a lado</strong>. Dobla las dos pestañas hacia adentro y pégalas en la base. Al imprimir elige <em>Tamaño: Carta · Escala: 100% · Gráficos de fondo activados</em>.
+                <strong className="text-[#A9E9F3]">Armado en opalina Carta (8.5&quot; × 11&quot;):</strong> La mitad superior viene invertida a 180° a propósito para que, al doblar por la línea central punteada, el diseño quede derecho <strong>de lado a lado</strong>. Dobla las dos pestañas hacia adentro y pégalas en la base. Al imprimir elige <em>Tamaño: Carta · Escala: 100% · Gráficos de fondo activados</em>.
               </p>
             </div>
 
@@ -289,7 +336,11 @@ export default function AdminPanel({ onNavigate }) {
                       className="w-full h-full rotate-180"
                       style={{ transform: 'rotate(180deg)' }}
                     >
-                      <TentFaceWide qrSvgUrl={qrSvgUrl} />
+                      {cardType === 'reserved' ? (
+                        <TentFaceReservedWide subtitle={reservedSubtitle} />
+                      ) : (
+                        <TentFaceWide qrSvgUrl={qrSvgUrl} />
+                      )}
                     </div>
                   </div>
 
@@ -306,7 +357,11 @@ export default function AdminPanel({ onNavigate }) {
                   {/* Cara frontal (37% · derecha) */}
                   <div className="h-[37%] py-1.5 flex">
                     <div className="w-full h-full">
-                      <TentFaceWide qrSvgUrl={qrSvgUrl} />
+                      {cardType === 'reserved' ? (
+                        <TentFaceReservedWide subtitle={reservedSubtitle} />
+                      ) : (
+                        <TentFaceWide qrSvgUrl={qrSvgUrl} />
+                      )}
                     </div>
                   </div>
 
@@ -341,7 +396,11 @@ export default function AdminPanel({ onNavigate }) {
                           className="w-full h-full rotate-180"
                           style={{ transform: 'rotate(180deg)' }}
                         >
-                          <TentFaceSquare qrSvgUrl={qrSvgUrl} />
+                          {cardType === 'reserved' ? (
+                            <TentFaceReservedSquare subtitle={reservedSubtitle} />
+                          ) : (
+                            <TentFaceSquare qrSvgUrl={qrSvgUrl} />
+                          )}
                         </div>
                       </div>
 
@@ -355,7 +414,11 @@ export default function AdminPanel({ onNavigate }) {
                       {/* Cara frontal */}
                       <div className="h-[37%] py-1.5 flex">
                         <div className="w-full h-full">
-                          <TentFaceSquare qrSvgUrl={qrSvgUrl} />
+                          {cardType === 'reserved' ? (
+                            <TentFaceReservedSquare subtitle={reservedSubtitle} />
+                          ) : (
+                            <TentFaceSquare qrSvgUrl={qrSvgUrl} />
+                          )}
                         </div>
                       </div>
 
@@ -593,6 +656,99 @@ function TentFaceSquare({ qrSvgUrl }) {
         <p className="text-[8px] sm:text-[9px] print:text-[7pt] font-extrabold uppercase tracking-[0.12em] text-[#08006D]">
           ESCANEA · ÁLBUM EN VIVO ♥
         </p>
+      </div>
+    </div>
+  );
+}
+
+
+function TentFaceReservedWide({ subtitle = '' }) {
+  const cleanSub = subtitle.trim();
+  return (
+    <div className="relative w-full h-full rounded-lg overflow-hidden bg-[#081A4B]">
+      <img
+        src={FINAL_TENT_BG}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-fill select-none pointer-events-none"
+      />
+
+      {/* Zona central limpia sobre el fondo blanco, despejada del microscopio y esferas */}
+      <div className="absolute top-[11%] bottom-[25%] left-[15%] right-[15%] flex flex-col items-center justify-center text-center gap-2 sm:gap-2.5 print:gap-[3mm]">
+        <img
+          src="/solcan-logo.png"
+          alt="Solcan Lab"
+          className="h-7 sm:h-9 print:h-[11mm] w-auto object-contain"
+        />
+
+        <div
+          className="w-40 sm:w-52 print:w-[54mm] h-[2px] rounded-full"
+          style={{
+            background: 'linear-gradient(90deg, transparent 0%, #D4A843 25%, #F4D078 50%, #D4A843 75%, transparent 100%)'
+          }}
+        />
+
+        <h2 className="font-calligraphy text-5xl sm:text-[76px] print:text-[64pt] font-normal text-[#08006D] leading-[0.95] py-1">
+          Reservado
+        </h2>
+
+        <div
+          className="w-40 sm:w-52 print:w-[54mm] h-[2px] rounded-full"
+          style={{
+            background: 'linear-gradient(90deg, transparent 0%, #D4A843 25%, #F4D078 50%, #D4A843 75%, transparent 100%)'
+          }}
+        />
+
+        {cleanSub && (
+          <p className="text-xs sm:text-sm print:text-[11pt] font-extrabold uppercase tracking-[0.22em] text-[#B68116] pt-0.5">
+            {cleanSub}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TentFaceReservedSquare({ subtitle = '' }) {
+  const cleanSub = subtitle.trim();
+  return (
+    <div className="relative w-full h-full rounded-lg overflow-hidden bg-[#081A4B]">
+      <img
+        src={FINAL_TENT_BG}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
+      />
+      <div className="absolute inset-[10%] rounded-xl px-3 py-3 flex flex-col items-center justify-center text-center gap-2.5 border bg-white/92 border-[#D4A843]/85 text-[#08006D]">
+        <img
+          src="/solcan-logo.png"
+          alt="Solcan Lab"
+          className="h-6 sm:h-7 print:h-[9mm] w-auto object-contain"
+        />
+
+        <div
+          className="w-28 h-[1.5px] rounded-full"
+          style={{
+            background: 'linear-gradient(90deg, transparent 0%, #D4A843 30%, #D4A843 70%, transparent 100%)'
+          }}
+        />
+
+        <h2 className="font-calligraphy text-4xl sm:text-5xl print:text-[42pt] font-normal text-[#08006D] leading-none py-1">
+          Reservado
+        </h2>
+
+        <div
+          className="w-28 h-[1.5px] rounded-full"
+          style={{
+            background: 'linear-gradient(90deg, transparent 0%, #D4A843 30%, #D4A843 70%, transparent 100%)'
+          }}
+        />
+
+        {cleanSub && (
+          <p className="text-[10px] sm:text-xs print:text-[9pt] font-extrabold uppercase tracking-[0.18em] text-[#B68116]">
+            {cleanSub}
+          </p>
+        )}
       </div>
     </div>
   );

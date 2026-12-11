@@ -51,7 +51,7 @@ export default function AdminPanel({ onNavigate }) {
     QRCode.toDataURL(cleanUrl, {
       width: 420,
       margin: 1,
-      color: { dark: '#1A080C', light: '#FFFFFF' }
+      color: { dark: '#08006D', light: '#FFFFFF' }
     })
       .then(setQrSvgUrl)
       .catch(() => {});
@@ -102,11 +102,14 @@ export default function AdminPanel({ onNavigate }) {
           onSubmit={handleLogin}
           className="glass-bevel-gold rounded-3xl max-w-sm w-full p-7 space-y-4 text-center animate-pop"
         >
-          <span className="badge-glass-gala inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] px-3 py-1 rounded-full">
-            <Lock className="w-3 h-3 text-[#F8E8B8]" />
-            <span>Panel de Anfitrión · Solcan Lab</span>
+          <span className="logo-chip inline-flex items-center px-4 py-2 rounded-full mx-auto">
+            <img src="/solcan-logo.png" alt="Solcan Lab" className="h-8 w-auto" />
           </span>
-          <h1 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
+          <span className="badge-glass-gala inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] px-3 py-1 rounded-full">
+            <Lock className="w-3 h-3 text-[#A9E9F3]" />
+            <span>Panel de Anfitrión</span>
+          </span>
+          <h1 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#DDE4FF] to-[#B79BFF] bg-clip-text text-transparent">
             Moderación & Tarjetones QR
           </h1>
           <input
@@ -155,8 +158,11 @@ export default function AdminPanel({ onNavigate }) {
               <ArrowLeft className="w-4 h-4" />
               <span>Ir al Álbum</span>
             </button>
+            <span className="logo-chip hidden sm:inline-flex items-center px-3 py-1.5 rounded-full">
+              <img src="/solcan-logo.png" alt="Solcan Lab" className="h-5 w-auto" />
+            </span>
             <h1 className="text-sm sm:text-base font-bold text-white tracking-wide">
-              Panel de Anfitrión · Gala Solcan Lab
+              Panel de Anfitrión
             </h1>
           </div>
 
@@ -169,7 +175,7 @@ export default function AdminPanel({ onNavigate }) {
               onClick={() => onNavigate('/tv')}
               className="btn-glass-gold px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
             >
-              <Tv className="w-3.5 h-3.5 text-[#F8E8B8]" />
+              <Tv className="w-3.5 h-3.5 text-[#A9E9F3]" />
               <span>Abrir Mural TV</span>
             </button>
           </div>
@@ -184,7 +190,7 @@ export default function AdminPanel({ onNavigate }) {
               type="button"
               onClick={() => setTab('qr')}
               className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition ${
-                tab === 'qr' ? 'btn-glass-crimson text-white' : 'text-stone-300 hover:text-white hover:bg-white/[0.07]'
+                tab === 'qr' ? 'btn-glass-crimson text-white' : 'text-slate-300 hover:text-white hover:bg-white/[0.07]'
               }`}
             >
               <QrCode className="w-4 h-4" />
@@ -197,7 +203,7 @@ export default function AdminPanel({ onNavigate }) {
                 loadAll();
               }}
               className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition ${
-                tab === 'moderation' ? 'btn-glass-crimson text-white' : 'text-stone-300 hover:text-white hover:bg-white/[0.07]'
+                tab === 'moderation' ? 'btn-glass-crimson text-white' : 'text-slate-300 hover:text-white hover:bg-white/[0.07]'
               }`}
             >
               <ShieldCheck className="w-4 h-4" />
@@ -211,7 +217,7 @@ export default function AdminPanel({ onNavigate }) {
               onClick={() => setShowCollage(true)}
               className="btn-glass-gold px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#F8E8B8]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#A9E9F3]" />
               <span>Postal Collage HD</span>
             </button>
           )}
@@ -222,7 +228,7 @@ export default function AdminPanel({ onNavigate }) {
           <div className="space-y-6">
             <div className="no-print glass-bevel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
               <div className="flex-1 space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#F8E8B8]/85">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
                   URL de destino del código QR (automática en Vercel):
                 </label>
                 <input
@@ -234,7 +240,7 @@ export default function AdminPanel({ onNavigate }) {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#F8E8B8]/85">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
                   Tarjetones por hoja
                 </label>
                 <select
@@ -268,42 +274,42 @@ export default function AdminPanel({ onNavigate }) {
               {Array.from({ length: copiesCount }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="print-card rounded-3xl p-4 shadow-2xl border border-[#D4A843]/50"
+                  className="print-card rounded-3xl p-4 shadow-2xl border border-[#A855F7]/50"
                   style={{
-                    background: 'linear-gradient(155deg, #4A060B 0%, #8B0D14 50%, #3A0408 100%)'
+                    background: 'linear-gradient(135deg, #5AD0DF 0%, #7D7ED6 48%, #A81ACA 100%)'
                   }}
                 >
-                  <div className="bg-[#FFFDF9] text-stone-900 rounded-2xl p-6 text-center space-y-3.5 relative overflow-hidden border border-[#D4A843]">
+                  <div className="bg-[#FFFFFF] text-slate-900 rounded-2xl p-6 text-center space-y-3.5 relative overflow-hidden border border-[#A855F7]">
                     <div
                       className="absolute -right-10 top-4 w-36 py-1 text-xs font-extrabold text-white shadow"
-                      style={{ background: '#8B0D14', transform: 'rotate(38deg)' }}
+                      style={{ background: 'linear-gradient(90deg, #5AD0DF, #A81ACA)', transform: 'rotate(38deg)' }}
                     >
                       2026
                     </div>
 
                     <div>
-                      <p className="text-[11px] font-extrabold tracking-[0.3em] uppercase text-[#8B0D14]">
+                      <p className="text-[11px] font-extrabold tracking-[0.3em] uppercase text-[#3B2FB8]">
                         ÁLBUM DE GALA
                       </p>
-                      <h2 className="font-script italic text-4xl font-bold text-stone-900 leading-tight mt-0.5">
+                      <h2 className="font-script italic text-4xl font-bold text-[#08006D] leading-tight mt-0.5">
                         Captura la fiesta
                       </h2>
                       <div
                         className="inline-block mt-2.5 px-4 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase text-white"
                         style={{
-                          background: 'linear-gradient(90deg, #5E070C, #9E121B, #5E070C)',
-                          border: '1px solid #D4A843'
+                          background: 'linear-gradient(90deg, #08006D, #6D3FD8, #08006D)',
+                          border: '1px solid #A855F7'
                         }}
                       >
                         COMPARTE TUS RECUERDOS DE LA NOCHE
                       </div>
                     </div>
 
-                    <p className="text-xs text-stone-600 leading-relaxed max-w-xs mx-auto">
+                    <p className="text-xs text-slate-600 leading-relaxed max-w-xs mx-auto">
                       Escanea el código QR con tu cámara y sube al instante tus mejores fotografías de nuestra Fiesta de Fin de Año, sin registros.
                     </p>
 
-                    <div className="inline-block p-3 rounded-2xl bg-white border-2 border-[#D4A843] shadow-sm">
+                    <div className="inline-block p-3 rounded-2xl bg-white border-2 border-[#A855F7] shadow-sm">
                       {qrSvgUrl && (
                         <img
                           src={qrSvgUrl}
@@ -313,15 +319,13 @@ export default function AdminPanel({ onNavigate }) {
                       )}
                     </div>
 
-                    <p className="text-xs font-semibold text-[#8B0D14]">
+                    <p className="text-xs font-semibold text-[#3B2FB8]">
                       Vota con ♥ por tus fotografías favoritas durante la velada
                     </p>
 
-                    <div className="pt-2.5 border-t border-stone-200">
-                      <p className="text-base font-extrabold tracking-[0.14em] uppercase text-stone-900">
-                        SOLCAN LAB
-                      </p>
-                      <p className="text-xs text-stone-500 font-medium">
+                    <div className="pt-3 border-t border-slate-200 space-y-1.5">
+                      <img src="/solcan-logo.png" alt="Solcan Lab" className="h-10 w-auto mx-auto" />
+                      <p className="text-xs text-slate-500 font-medium">
                         Fiesta de Fin de Año · Sábado 12 de diciembre
                       </p>
                     </div>
@@ -338,7 +342,7 @@ export default function AdminPanel({ onNavigate }) {
             {topLiked.length > 0 && (
               <section className="glass-bevel-gold rounded-3xl p-5 space-y-3.5">
                 <div className="flex items-center gap-2">
-                  <Trophy className="w-5 h-5 text-[#F8E8B8]" />
+                  <Trophy className="w-5 h-5 text-[#A9E9F3]" />
                   <h2 className="text-sm sm:text-base font-bold text-white">
                     Podio Actual de Fotografías Más Votadas
                   </h2>
@@ -357,11 +361,11 @@ export default function AdminPanel({ onNavigate }) {
                         />
                       </div>
                       <div className="min-w-0 space-y-1">
-                        <span className="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#FFF0BE] to-[#D4A843] text-[#2A0609]">
+                        <span className="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#7DE3F0] to-[#A855F7] text-[#08006D]">
                           {idx === 0 ? '1er Lugar' : idx === 1 ? '2do Lugar' : '3er Lugar'}
                         </span>
-                        <p className="text-xs font-semibold text-stone-300 flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-[#F8E8B8] shrink-0" />
+                        <p className="text-xs font-semibold text-slate-300 flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-[#A9E9F3] shrink-0" />
                           <span>{formatTimeShort(p.taken_at || p.created_at)}</span>
                         </p>
                         <p className="text-xs font-bold text-rose-300 inline-flex items-center gap-1">
@@ -381,7 +385,7 @@ export default function AdminPanel({ onNavigate }) {
               </h2>
 
               {photos.length === 0 ? (
-                <p className="text-xs text-stone-300/75 py-8 text-center">
+                <p className="text-xs text-slate-300/75 py-8 text-center">
                   Aún no hay fotografías registradas en el álbum.
                 </p>
               ) : (
@@ -414,10 +418,10 @@ export default function AdminPanel({ onNavigate }) {
                         </a>
 
                         <div className="text-xs space-y-0.5">
-                          <p className="text-[#F8E8B8] font-semibold">
+                          <p className="text-[#A9E9F3] font-semibold">
                             {formatTimeShort(photo.taken_at || photo.created_at)}
                           </p>
-                          <p className="text-stone-400">
+                          <p className="text-slate-400">
                             ♥ {photo.likes_count || 0} · {formatFileSize(photo.file_size_bytes)}
                           </p>
                         </div>

@@ -113,10 +113,10 @@ export default function UploadView({
           <CheckCircle2 className="w-7 h-7" />
         </div>
         <div className="space-y-1.5">
-          <h3 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
+          <h3 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#DDE4FF] to-[#B79BFF] bg-clip-text text-transparent">
             {lastUploadedCount === 1 ? '¡Fotografía publicada!' : '¡Fotografías publicadas!'}
           </h3>
-          <p className="text-sm text-stone-300">
+          <p className="text-sm text-slate-300">
             Ya compartimos {lastUploadedCount === 1 ? 'tu fotografía' : `tus ${lastUploadedCount} fotografías`} en el álbum de la gala.
           </p>
         </div>
@@ -157,19 +157,19 @@ export default function UploadView({
 
       <div className="glass-bevel-gold rounded-3xl p-5 sm:p-6 space-y-5">
         <div className="text-center">
-          <h2 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
+          <h2 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#DDE4FF] to-[#B79BFF] bg-clip-text text-transparent">
             Comparte tus Fotografías
           </h2>
         </div>
 
         {/* Medidor de cupo de 10 fotografías en cristal rehundido */}
         <div className="glass-subpanel rounded-2xl p-3.5 space-y-2.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-stone-200">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-200">
             <span className="inline-flex items-center gap-1.5">
-              <Film className="w-3.5 h-3.5 text-[#F8E8B8]" />
+              <Film className="w-3.5 h-3.5 text-[#A9E9F3]" />
               <span>Tu espacio en el álbum</span>
             </span>
-            <span className="text-[#F8E8B8] font-bold">
+            <span className="text-[#A9E9F3] font-bold">
               {remainingQuota} de {maxQuota} disponibles
             </span>
           </div>
@@ -184,8 +184,8 @@ export default function UploadView({
                     isUsed
                       ? 'bg-white/15 border border-white/10'
                       : isStaged
-                        ? 'bg-gradient-to-r from-[#FFF0BE] to-[#D4A843] shadow-[0_0_10px_rgba(212,168,67,0.55),inset_0_1px_0.5px_rgba(255,255,255,0.7)]'
-                        : 'bg-gradient-to-r from-[#E11D2E] to-[#9E111B] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.45)]'
+                        ? 'bg-gradient-to-r from-[#7DE3F0] to-[#A855F7] shadow-[0_0_10px_rgba(212,168,67,0.55),inset_0_1px_0.5px_rgba(255,255,255,0.7)]'
+                        : 'bg-gradient-to-r from-[#4338CA] to-[#2A1F9E] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.45)]'
                   }`}
                 />
               );
@@ -203,7 +203,7 @@ export default function UploadView({
           >
             {preparing ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-[#F8E8B8]" />
+                <Loader2 className="w-4 h-4 animate-spin text-[#A9E9F3]" />
                 <span>Cargando captura...</span>
               </>
             ) : (
@@ -214,7 +214,7 @@ export default function UploadView({
             )}
           </button>
         ) : (
-          <div className="glass-subpanel rounded-2xl p-4 text-xs sm:text-sm text-[#F8E8B8] text-center">
+          <div className="glass-subpanel rounded-2xl p-4 text-xs sm:text-sm text-[#A9E9F3] text-center">
             Ya completaste tus {maxQuota} fotografías activas. Si deseas reemplazar alguna, ábrela en el <strong>Álbum</strong> y elimínala.
           </div>
         )}
@@ -229,14 +229,14 @@ export default function UploadView({
         {stagedItems.length > 0 && (
           <div className="space-y-3.5 pt-3 border-t border-white/10">
             <div className="flex items-center justify-between">
-              <span className="text-xs sm:text-sm font-bold text-stone-100">
+              <span className="text-xs sm:text-sm font-bold text-slate-100">
                 {stagedItems.length} {stagedItems.length === 1 ? 'fotografía lista' : 'fotografías listas'}
               </span>
               {slotsLeftForStaging > 0 && !isUploading && (
                 <button
                   type="button"
                   onClick={() => cameraInputRef.current?.click()}
-                  className="text-xs font-bold text-[#F8E8B8] hover:underline"
+                  className="text-xs font-bold text-[#A9E9F3] hover:underline"
                 >
                   + Tomar otra foto
                 </button>
@@ -257,7 +257,7 @@ export default function UploadView({
                     />
                     {isUploading ? (
                       <div className="absolute inset-0 z-10 bg-black/40 backdrop-blur-[1.5px] flex items-center justify-center">
-                        <Loader2 className="w-4 h-4 animate-spin text-[#F8E8B8]" />
+                        <Loader2 className="w-4 h-4 animate-spin text-[#A9E9F3]" />
                       </div>
                     ) : (
                       <button
@@ -272,12 +272,12 @@ export default function UploadView({
                   </div>
 
                   <div className="flex-1 min-w-0 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-stone-300">
-                      <span className="font-semibold text-[#F8E8B8]">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-300">
+                      <span className="font-semibold text-[#A9E9F3]">
                         {formatFileSize(item.prepared.fileSizeBytes)}
                       </span>
                       {item.prepared.width > 0 && (
-                        <span className="text-stone-400">
+                        <span className="text-slate-400">
                           · {item.prepared.width}×{item.prepared.height}px
                         </span>
                       )}
@@ -291,7 +291,7 @@ export default function UploadView({
                       placeholder="Añadir dedicatoria o descripción opcional..."
                       className="input-glass w-full text-sm p-2.5 rounded-xl resize-none disabled:opacity-60"
                     />
-                    <p className="text-[11px] text-right text-stone-400">
+                    <p className="text-[11px] text-right text-slate-400">
                       {item.caption.length}/200
                     </p>
                   </div>
@@ -308,11 +308,11 @@ export default function UploadView({
             >
               {isUploading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-[#F8E8B8]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#A9E9F3]" />
                   <span>Subiendo… {progressPct}%</span>
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 bottom-0 h-[3px] bg-gradient-to-r from-[#F8E8B8] via-[#FFD875] to-[#F8E8B8] transition-all duration-300"
+                    className="absolute left-0 bottom-0 h-[3px] bg-gradient-to-r from-[#A9E9F3] via-[#C084FC] to-[#A9E9F3] transition-all duration-300"
                     style={{ width: `${Math.min(100, Math.max(6, progressPct))}%` }}
                   />
                 </>
@@ -322,14 +322,14 @@ export default function UploadView({
                   <span>
                     Publicar {stagedItems.length} {stagedItems.length === 1 ? 'fotografía' : 'fotografías'}
                   </span>
-                  <Sparkles className="w-4 h-4 text-[#F8E8B8]" />
+                  <Sparkles className="w-4 h-4 text-[#A9E9F3]" />
                 </>
               )}
             </button>
           </div>
         )}
 
-        <p className="text-xs text-stone-400 text-center pt-1">
+        <p className="text-xs text-slate-400 text-center pt-1">
           Puedes retirar cualquiera de tus fotografías tocándola directamente en el Álbum.
         </p>
       </div>

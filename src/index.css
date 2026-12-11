@@ -9,8 +9,8 @@
   }
 
   body {
-    background-color: #0b0508;
-    color: #f7f2f0;
+    background-color: #050418;
+    color: #f1f4ff;
     overflow-x: hidden;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
@@ -18,17 +18,16 @@
 
 @layer components {
 /* ==========================================================================
-   ESCENARIO DE GALA NOCTURNA CON ILUMINACIÓN VOLUMÉTRICA
-   Permite que el vidrio esmerilado y los bordes biselados refracten luz real.
+   CIELO NOCTURNO SOLCAN LAB · Azul marino de marca con halos cian y morado
    ========================================================================== */
 .gala-shell {
   position: relative;
   min-height: 100vh;
   background:
-    radial-gradient(120% 80% at 12% 0%, rgba(158, 18, 29, 0.34) 0%, transparent 56%),
-    radial-gradient(90% 70% at 88% 8%, rgba(212, 168, 67, 0.17) 0%, transparent 52%),
-    radial-gradient(100% 90% at 50% 100%, rgba(110, 9, 16, 0.28) 0%, transparent 62%),
-    linear-gradient(180deg, #12070b 0%, #0b0508 52%, #090407 100%);
+    radial-gradient(110% 75% at 10% 0%, rgba(90, 208, 223, 0.2) 0%, transparent 55%),
+    radial-gradient(95% 70% at 92% 6%, rgba(168, 26, 202, 0.28) 0%, transparent 55%),
+    radial-gradient(110% 90% at 50% 105%, rgba(125, 126, 214, 0.22) 0%, transparent 62%),
+    linear-gradient(180deg, #0c0954 0%, #080638 48%, #04031e 100%);
   isolation: isolate;
 }
 
@@ -39,41 +38,38 @@
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(420px circle at 18% 22%, rgba(200, 22, 29, 0.16), transparent 65%),
-    radial-gradient(380px circle at 84% 30%, rgba(212, 168, 67, 0.12), transparent 65%),
-    radial-gradient(460px circle at 50% 82%, rgba(28, 72, 43, 0.12), transparent 70%);
+    radial-gradient(420px circle at 16% 24%, rgba(90, 208, 223, 0.14), transparent 65%),
+    radial-gradient(400px circle at 86% 30%, rgba(168, 26, 202, 0.16), transparent 65%),
+    radial-gradient(480px circle at 50% 84%, rgba(125, 126, 214, 0.14), transparent 70%);
 }
 
 /* ==========================================================================
-   SISTEMA DE VIDRIO BISELADO GLOSSY (3D CHISELED & SPECULAR LIQUID GLASS)
+   CRISTAL BISELADO GLOSSY
    ========================================================================== */
-
-/* Panel principal de cristal esmerilado con bisel 3D a 4 caras + reflejo glossy */
 .glass-bevel {
   position: relative;
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.13) 0%,
     rgba(255, 255, 255, 0.045) 48%,
-    rgba(255, 255, 255, 0.075) 100%
+    rgba(255, 255, 255, 0.08) 100%
   );
   backdrop-filter: blur(26px) saturate(175%);
   -webkit-backdrop-filter: blur(26px) saturate(175%);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-top-color: rgba(255, 255, 255, 0.42);
+  border-top-color: rgba(255, 255, 255, 0.44);
   border-left-color: rgba(255, 255, 255, 0.28);
   border-right-color: rgba(255, 255, 255, 0.1);
-  border-bottom-color: rgba(212, 168, 67, 0.18);
+  border-bottom-color: rgba(125, 126, 214, 0.28);
   box-shadow:
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.38),
     inset 1px 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -2px 4px 0 rgba(0, 0, 0, 0.46),
+    inset 0 -2px 4px 0 rgba(2, 1, 20, 0.5),
     inset 0 0 28px 0 rgba(255, 255, 255, 0.035),
-    0 22px 50px -14px rgba(0, 0, 0, 0.72),
-    0 6px 18px -4px rgba(0, 0, 0, 0.45);
+    0 22px 50px -14px rgba(2, 1, 20, 0.75),
+    0 6px 18px -4px rgba(2, 1, 20, 0.45);
 }
 
-/* Reflejo especular glossy diagonal en la mitad superior del cristal */
 .glass-bevel::before,
 .glass-bevel-gold::before {
   content: '';
@@ -89,104 +85,108 @@
   );
 }
 
-/* Variante de gala con bisel champagne dorado para tarjetas protagonistas */
+/* Variante protagonista: bisel blanco-cian con resplandor morado */
 .glass-bevel-gold {
   position: relative;
   background: linear-gradient(
     145deg,
-    rgba(255, 248, 232, 0.14) 0%,
+    rgba(225, 233, 255, 0.15) 0%,
     rgba(255, 255, 255, 0.05) 45%,
-    rgba(212, 168, 67, 0.09) 100%
+    rgba(168, 26, 202, 0.11) 100%
   );
   backdrop-filter: blur(28px) saturate(185%);
   -webkit-backdrop-filter: blur(28px) saturate(185%);
-  border: 1px solid rgba(212, 168, 67, 0.28);
-  border-top-color: rgba(255, 246, 220, 0.62);
-  border-left-color: rgba(248, 232, 184, 0.38);
-  border-bottom-color: rgba(212, 168, 67, 0.32);
+  border: 1px solid rgba(165, 180, 255, 0.3);
+  border-top-color: rgba(255, 255, 255, 0.62);
+  border-left-color: rgba(150, 225, 240, 0.42);
+  border-bottom-color: rgba(168, 26, 202, 0.38);
   box-shadow:
-    inset 0 1.5px 1.5px 0 rgba(255, 250, 235, 0.5),
-    inset 1px 0 1px 0 rgba(248, 232, 184, 0.22),
-    inset 0 -2px 5px 0 rgba(0, 0, 0, 0.5),
-    inset 0 0 32px 0 rgba(212, 168, 67, 0.07),
-    0 24px 55px -12px rgba(0, 0, 0, 0.78),
-    0 0 28px -8px rgba(212, 168, 67, 0.2);
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.5),
+    inset 1px 0 1px 0 rgba(150, 225, 240, 0.22),
+    inset 0 -2px 5px 0 rgba(2, 1, 20, 0.5),
+    inset 0 0 32px 0 rgba(125, 126, 214, 0.08),
+    0 24px 55px -12px rgba(2, 1, 20, 0.8),
+    0 0 30px -8px rgba(125, 126, 214, 0.35);
 }
 
-/* Sub-panel interno de cristal tallado */
 .glass-subpanel {
   background: linear-gradient(
     150deg,
-    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.09) 0%,
     rgba(255, 255, 255, 0.03) 100%
   );
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-top-color: rgba(255, 255, 255, 0.26);
   box-shadow:
     inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
-    inset 0 -1.5px 3px rgba(0, 0, 0, 0.38),
-    0 8px 20px -6px rgba(0, 0, 0, 0.45);
+    inset 0 -1.5px 3px rgba(2, 1, 20, 0.4),
+    0 8px 20px -6px rgba(2, 1, 20, 0.45);
 }
 
-/* Barra superior y cápsula flotante de cristal líquido */
 .glass-header {
   background: linear-gradient(
     180deg,
-    rgba(26, 9, 14, 0.78) 0%,
-    rgba(15, 6, 10, 0.66) 100%
+    rgba(12, 9, 84, 0.78) 0%,
+    rgba(6, 4, 46, 0.66) 100%
   );
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(212, 168, 67, 0.24),
-    0 12px 34px -8px rgba(0, 0, 0, 0.68);
+    inset 0 -1px 0 rgba(125, 126, 214, 0.3),
+    0 12px 34px -8px rgba(2, 1, 20, 0.7);
 }
 
 .glass-dock {
   position: relative;
   background: linear-gradient(
     180deg,
-    rgba(32, 14, 20, 0.74) 0%,
-    rgba(14, 7, 11, 0.84) 100%
+    rgba(20, 16, 100, 0.76) 0%,
+    rgba(6, 4, 40, 0.86) 100%
   );
   backdrop-filter: blur(28px) saturate(190%);
   -webkit-backdrop-filter: blur(28px) saturate(190%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-top-color: rgba(255, 255, 255, 0.46);
-  border-bottom-color: rgba(212, 168, 67, 0.26);
+  border-bottom-color: rgba(168, 26, 202, 0.3);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.38),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.55),
-    0 20px 44px -8px rgba(0, 0, 0, 0.82),
-    0 0 0 1px rgba(0, 0, 0, 0.4);
+    inset 0 -2px 4px rgba(2, 1, 20, 0.55),
+    0 20px 44px -8px rgba(2, 1, 20, 0.85),
+    0 0 0 1px rgba(2, 1, 20, 0.4);
+}
+
+/* Chip blanco glossy para el logotipo oficial */
+.logo-chip {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(236, 240, 255, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1.5px 2px rgba(8, 0, 109, 0.12),
+    0 6px 18px -4px rgba(2, 1, 20, 0.55),
+    0 0 18px -6px rgba(125, 126, 214, 0.55);
 }
 
 /* ==========================================================================
-   BOTONES JOYA CON ACABADO GLOSSY DE VIDRIO BISELADO
+   BOTONES JOYA GLOSSY
    ========================================================================== */
 
-/* Botón primario: Cristal Rubí Glossy con domo especular superior */
+/* Primario: degradado de marca cian → periwinkle → morado */
 .btn-glass-crimson {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    180deg,
-    rgba(222, 34, 46, 0.95) 0%,
-    rgba(154, 15, 24, 0.96) 52%,
-    rgba(104, 8, 14, 0.98) 100%
-  );
+  background: linear-gradient(135deg, #4fc6dd 0%, #6c72de 48%, #a21cc8 100%);
   color: #ffffff;
-  border: 1px solid rgba(255, 214, 190, 0.36);
-  border-top-color: rgba(255, 255, 255, 0.65);
-  border-bottom-color: rgba(212, 168, 67, 0.5);
+  border: 1px solid rgba(220, 225, 255, 0.4);
+  border-top-color: rgba(255, 255, 255, 0.7);
+  border-bottom-color: rgba(90, 20, 140, 0.6);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
-    inset 0 12px 18px -6px rgba(255, 255, 255, 0.24),
-    inset 0 -2.5px 4px rgba(0, 0, 0, 0.48),
-    0 12px 28px -8px rgba(200, 22, 29, 0.65),
-    0 4px 12px -2px rgba(0, 0, 0, 0.5);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.6),
+    inset 0 12px 18px -6px rgba(255, 255, 255, 0.22),
+    inset 0 -2.5px 4px rgba(20, 5, 70, 0.45),
+    0 12px 28px -8px rgba(125, 90, 230, 0.65),
+    0 4px 12px -2px rgba(2, 1, 20, 0.5);
   transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -196,48 +196,44 @@
   inset: 1px 1px 52% 1px;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.34) 0%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 100%);
 }
 
 .btn-glass-crimson:hover:not(:disabled) {
   transform: translateY(-1px);
   filter: brightness(1.08);
   box-shadow:
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.68),
-    inset 0 14px 20px -6px rgba(255, 255, 255, 0.28),
-    inset 0 -2.5px 4px rgba(0, 0, 0, 0.45),
-    0 16px 34px -6px rgba(220, 28, 38, 0.78),
-    0 0 18px -4px rgba(212, 168, 67, 0.35);
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.7),
+    inset 0 14px 20px -6px rgba(255, 255, 255, 0.26),
+    inset 0 -2.5px 4px rgba(20, 5, 70, 0.42),
+    0 16px 34px -6px rgba(140, 90, 240, 0.78),
+    0 0 18px -4px rgba(90, 208, 223, 0.45);
 }
 
 .btn-glass-crimson:active:not(:disabled) {
   transform: translateY(0) scale(0.985);
 }
 
-/* Botón secundario: Cristal Ahumado con bisel Champagne */
+/* Secundario: cristal blanco-lavanda */
 .btn-glass-gold {
   position: relative;
   overflow: hidden;
   background: linear-gradient(
     180deg,
-    rgba(248, 232, 184, 0.2) 0%,
-    rgba(212, 168, 67, 0.11) 54%,
-    rgba(140, 102, 28, 0.18) 100%
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(190, 185, 255, 0.1) 54%,
+    rgba(125, 126, 214, 0.18) 100%
   );
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  color: #fdf3d7;
-  border: 1px solid rgba(212, 168, 67, 0.42);
-  border-top-color: rgba(255, 248, 224, 0.72);
+  color: #eef2ff;
+  border: 1px solid rgba(190, 180, 255, 0.45);
+  border-top-color: rgba(255, 255, 255, 0.72);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 252, 240, 0.48),
-    inset 0 10px 16px -8px rgba(255, 245, 215, 0.18),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.45),
-    0 10px 24px -8px rgba(0, 0, 0, 0.6);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.48),
+    inset 0 10px 16px -8px rgba(255, 255, 255, 0.18),
+    inset 0 -2px 4px rgba(2, 1, 20, 0.45),
+    0 10px 24px -8px rgba(2, 1, 20, 0.6);
   transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -247,100 +243,82 @@
   inset: 1px 1px 52% 1px;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.02) 100%
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.02) 100%);
 }
 
 .btn-glass-gold:hover:not(:disabled) {
   transform: translateY(-1px);
   background: linear-gradient(
     180deg,
-    rgba(248, 232, 184, 0.28) 0%,
-    rgba(212, 168, 67, 0.16) 54%,
-    rgba(160, 118, 34, 0.24) 100%
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(190, 185, 255, 0.15) 54%,
+    rgba(125, 126, 214, 0.24) 100%
   );
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 252, 240, 0.6),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.45),
-    0 14px 28px -8px rgba(0, 0, 0, 0.7),
-    0 0 20px -6px rgba(212, 168, 67, 0.35);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(2, 1, 20, 0.45),
+    0 14px 28px -8px rgba(2, 1, 20, 0.7),
+    0 0 20px -6px rgba(168, 85, 247, 0.45);
 }
 
-/* Botón neutro de cristal translúcido biselado */
 .btn-glass-crystal {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  color: #f5efed;
+  color: #eef2ff;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-top-color: rgba(255, 255, 255, 0.42);
   box-shadow:
     inset 0 1px 0.5px rgba(255, 255, 255, 0.35),
-    inset 0 -1.5px 3px rgba(0, 0, 0, 0.4),
-    0 6px 16px -4px rgba(0, 0, 0, 0.48);
+    inset 0 -1.5px 3px rgba(2, 1, 20, 0.4),
+    0 6px 16px -4px rgba(2, 1, 20, 0.48);
   transition: all 0.2s ease;
 }
 
 .btn-glass-crystal:hover:not(:disabled) {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.21) 0%,
-    rgba(255, 255, 255, 0.1) 100%
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.21) 0%, rgba(255, 255, 255, 0.1) 100%);
   border-top-color: rgba(255, 255, 255, 0.58);
 }
 
-/* Insignia / Píldora de cristal champagne-esmeralda */
 .badge-glass-gala {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 244, 214, 0.16) 0%,
-    rgba(212, 168, 67, 0.08) 100%
-  );
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(125, 126, 214, 0.1) 100%);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(212, 168, 67, 0.42);
-  border-top-color: rgba(255, 248, 224, 0.65);
-  color: #fae9c3;
+  border: 1px solid rgba(165, 180, 255, 0.45);
+  border-top-color: rgba(255, 255, 255, 0.65);
+  color: #dce6ff;
   box-shadow:
     inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
-    0 4px 12px -2px rgba(0, 0, 0, 0.45);
+    0 4px 12px -2px rgba(2, 1, 20, 0.45);
 }
 
 /* ==========================================================================
-   CONTROLES TALLADOS EN CRISTAL (INPUTS & SELECTS REHUNDIDOS)
+   CONTROLES TALLADOS
    ========================================================================== */
 .input-glass {
-  background: rgba(9, 4, 7, 0.55);
-  color: #faf6f5;
+  background: rgba(4, 3, 30, 0.55);
+  color: #f4f6ff;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-top-color: rgba(0, 0, 0, 0.45);
+  border-top-color: rgba(2, 1, 20, 0.45);
   border-bottom-color: rgba(255, 255, 255, 0.28);
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.62),
+    inset 0 2px 6px rgba(2, 1, 20, 0.62),
     inset 0 -1px 0 rgba(255, 255, 255, 0.12);
   transition: all 0.2s ease;
 }
 
 .input-glass::placeholder {
-  color: rgba(231, 219, 216, 0.42);
+  color: rgba(210, 218, 245, 0.45);
 }
 
 .input-glass:focus {
-  background: rgba(14, 6, 10, 0.72);
-  border-color: rgba(212, 168, 67, 0.65);
+  background: rgba(6, 4, 40, 0.72);
+  border-color: rgba(90, 208, 223, 0.7);
   box-shadow:
-    inset 0 2px 5px rgba(0, 0, 0, 0.55),
-    0 0 0 3px rgba(212, 168, 67, 0.16);
+    inset 0 2px 5px rgba(2, 1, 20, 0.55),
+    0 0 0 3px rgba(90, 208, 223, 0.18);
   outline: none;
 }
 
@@ -350,39 +328,39 @@
   background-color: rgba(255, 255, 255, 0.08);
   background-image:
     linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F8E8B8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A9E9F3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat, no-repeat;
   background-position: 0 0, right 0.75rem center;
   background-size: 100% 100%, 1rem 1rem;
   backdrop-filter: blur(20px) saturate(170%);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
-  color: #f7f2f0;
+  color: #f1f4ff;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-top-color: rgba(255, 255, 255, 0.38);
-  border-bottom-color: rgba(212, 168, 67, 0.22);
+  border-bottom-color: rgba(125, 126, 214, 0.28);
   box-shadow:
     inset 0 1px 0.5px rgba(255, 255, 255, 0.3),
-    inset 0 -1.5px 3px rgba(0, 0, 0, 0.4),
-    0 8px 22px -6px rgba(0, 0, 0, 0.55);
+    inset 0 -1.5px 3px rgba(2, 1, 20, 0.4),
+    0 8px 22px -6px rgba(2, 1, 20, 0.55);
   padding-right: 2.35rem;
   transition: all 0.2s ease;
 }
 
 .select-glass:focus {
-  border-color: rgba(212, 168, 67, 0.65);
+  border-color: rgba(90, 208, 223, 0.7);
   box-shadow:
     inset 0 1px 0.5px rgba(255, 255, 255, 0.36),
-    0 0 0 3px rgba(212, 168, 67, 0.16);
+    0 0 0 3px rgba(90, 208, 223, 0.18);
   outline: none;
 }
 
 .select-glass option {
-  background-color: #16090e;
-  color: #f7f2f0;
+  background-color: #0b0850;
+  color: #f1f4ff;
 }
 
 /* ==========================================================================
-   MARCO DE CRISTAL BISELADO PARA FOTOGRAFÍAS
+   MARCO DE CRISTAL PARA MINIATURAS
    ========================================================================== */
 .photo-bevel-frame {
   position: relative;
@@ -392,14 +370,12 @@
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-top-color: rgba(255, 255, 255, 0.46);
   border-left-color: rgba(255, 255, 255, 0.28);
-  border-bottom-color: rgba(212, 168, 67, 0.24);
+  border-bottom-color: rgba(125, 126, 214, 0.3);
   box-shadow:
-    0 18px 40px -12px rgba(0, 0, 0, 0.75),
-    0 4px 14px -2px rgba(0, 0, 0, 0.5);
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+    0 18px 40px -12px rgba(2, 1, 20, 0.75),
+    0 4px 14px -2px rgba(2, 1, 20, 0.5);
 }
 
-/* Bisel interior refractivo sobre la fotografía + brillo especular sutil */
 .photo-bevel-frame::after {
   content: '';
   position: absolute;
@@ -409,20 +385,87 @@
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
     inset 1px 0 1px rgba(255, 255, 255, 0.18),
-    inset 0 -1.5px 2px rgba(0, 0, 0, 0.5);
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.02) 24%,
-    rgba(255, 255, 255, 0) 40%
-  );
+    inset 0 -1.5px 2px rgba(2, 1, 20, 0.5);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 24%, rgba(255, 255, 255, 0) 40%);
 }
 
-.photo-bevel-frame:hover {
-  transform: translateY(-3px);
+/* ==========================================================================
+   COLLAGE POLAROID
+   ========================================================================== */
+.polaroid {
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f6fc 100%);
+  padding: 8px 8px 0;
+  border-radius: 5px;
+  color: #08006d;
+  transform: rotate(var(--tilt, 0deg));
   box-shadow:
-    0 24px 48px -12px rgba(0, 0, 0, 0.85),
-    0 0 24px -6px rgba(212, 168, 67, 0.26);
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 1px 0 rgba(8, 0, 109, 0.06),
+    0 18px 34px -12px rgba(2, 1, 20, 0.8),
+    0 4px 10px -2px rgba(2, 1, 20, 0.5);
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s ease;
+  will-change: transform;
+}
+
+.polaroid-hover:hover {
+  transform: rotate(0deg) translateY(-6px) scale(1.035);
+  z-index: 5;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 26px 44px -12px rgba(2, 1, 20, 0.85),
+    0 0 32px -6px rgba(125, 126, 214, 0.6);
+}
+
+.polaroid-photo {
+  position: relative;
+  overflow: hidden;
+  background: #e6e9f5;
+  border-radius: 2px;
+}
+
+/* Brillo de papel fotográfico glossy */
+.polaroid-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(8, 0, 109, 0.08), inset 0 1px 6px rgba(2, 1, 20, 0.18);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 22%, rgba(255, 255, 255, 0) 40%);
+}
+
+/* Cinta washi con degradado de marca */
+.polaroid-tape {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 62px;
+  height: 18px;
+  transform: translateX(-50%) rotate(var(--tape-tilt, -3deg));
+  background: linear-gradient(90deg, rgba(90, 208, 223, 0.62), rgba(125, 126, 214, 0.58), rgba(168, 26, 202, 0.55));
+  box-shadow: 0 2px 4px rgba(2, 1, 20, 0.22);
+  border-left: 1px dashed rgba(255, 255, 255, 0.35);
+  border-right: 1px dashed rgba(255, 255, 255, 0.35);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.polaroid-enter {
+  animation: polaroidDrop 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes polaroidDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) rotate(calc(var(--tilt, 0deg) * 3)) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--tilt, 0deg)) scale(1);
+  }
 }
 }
 
@@ -453,6 +496,15 @@
   animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .polaroid,
+  .polaroid-enter,
+  .animate-pop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 @media print {
   html {
     color-scheme: light;
@@ -460,7 +512,7 @@
   body,
   .gala-shell {
     background: #ffffff !important;
-    color: #1c1917 !important;
+    color: #0f172a !important;
   }
   .gala-shell::before {
     display: none !important;

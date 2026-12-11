@@ -36,17 +36,17 @@ export default function BottomNavPill({ activeTab, onChangeTab, myPhotosCount = 
               className={`relative flex items-center justify-center gap-2 px-6 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all active:scale-95 ${
                 isActive
                   ? 'btn-glass-crimson text-white font-bold'
-                  : 'text-stone-300 hover:text-white hover:bg-white/[0.08]'
+                  : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
               }`}
             >
-              <Icon className={`w-4 h-4 sm:w-[18px] sm:h-[18px] ${isActive ? 'text-white' : 'text-[#F8E8B8]/80'}`} />
+              <Icon className={`w-4 h-4 sm:w-[18px] sm:h-[18px] ${isActive ? 'text-white' : 'text-[#A9E9F3]/80'}`} />
               <span>{item.label}</span>
               {item.badge && (
                 <span
                   className={`text-[11px] leading-none px-1.5 py-0.5 rounded-full font-bold ${
                     isActive
-                      ? 'bg-[#F8E8B8] text-[#3B060A] shadow-sm'
-                      : 'bg-white/12 text-[#F8E8B8] border border-white/15'
+                      ? 'bg-[#A9E9F3] text-[#08006D] shadow-sm'
+                      : 'bg-white/12 text-[#A9E9F3] border border-white/15'
                   }`}
                 >
                   {item.badge}

@@ -34,7 +34,7 @@ export default function SharedAlbumView({
       {/* Barra de ordenamiento y Postal Collage en cristal biselado */}
       <div className="flex flex-wrap items-center gap-2.5 justify-between">
         <div className="flex items-center gap-2.5 flex-1 min-w-[240px]">
-          <span className="glass-subpanel hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2.5 rounded-2xl text-[#F8E8B8] shrink-0">
+          <span className="glass-subpanel hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2.5 rounded-2xl text-[#A9E9F3] shrink-0">
             <Images className="w-3.5 h-3.5" />
             <span>{photos.length} {photos.length === 1 ? 'recuerdo' : 'recuerdos'}</span>
           </span>
@@ -58,7 +58,7 @@ export default function SharedAlbumView({
             onClick={onOpenCollage}
             className="btn-glass-gold px-4 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#F8E8B8]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#A9E9F3]" />
             <span>Postal Collage HD</span>
           </button>
         )}
@@ -68,13 +68,13 @@ export default function SharedAlbumView({
       {sortedPhotos.length === 0 && (
         <div className="glass-bevel-gold rounded-3xl p-8 sm:p-11 text-center space-y-4 my-4 animate-pop">
           <div className="w-16 h-16 mx-auto rounded-2xl btn-glass-gold flex items-center justify-center">
-            <Sparkles className="w-7 h-7 text-[#F8E8B8]" />
+            <Sparkles className="w-7 h-7 text-[#A9E9F3]" />
           </div>
           <div className="space-y-1.5 max-w-sm mx-auto">
-            <h3 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent">
+            <h3 className="font-script italic text-2xl sm:text-3xl font-semibold bg-gradient-to-b from-white via-[#DDE4FF] to-[#B79BFF] bg-clip-text text-transparent">
               Inaugura el álbum de esta noche
             </h3>
-            <p className="text-xs sm:text-sm text-stone-300/85 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-300/85 leading-relaxed">
               Captura un momento en vivo con tu cámara para compartirlo al instante.
             </p>
           </div>
@@ -100,20 +100,21 @@ export default function SharedAlbumView({
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2.5">
                   <span className="badge-glass-gala inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full">
-                    <Clock className="w-3.5 h-3.5 text-[#F8E8B8]" />
+                    <Clock className="w-3.5 h-3.5 text-[#A9E9F3]" />
                     {cluster.timeLabel}
                   </span>
-                  <span className="text-xs font-semibold text-stone-300">
+                  <span className="text-xs font-semibold text-slate-300">
                     {cluster.photos.length} {cluster.photos.length === 1 ? 'fotografía' : 'fotografías'}
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                {cluster.photos.map((photo) => (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-6 sm:gap-x-5 sm:gap-y-7 pt-3">
+                {cluster.photos.map((photo, idx) => (
                   <PhotoGridCard
                     key={photo.id}
                     photo={photo}
+                    index={idx}
                     isMine={Boolean(guestToken && photo.guest_token === guestToken)}
                     rankBadge={null}
                     onOpen={() => onOpenPhoto(photo.id, sortedPhotos)}
@@ -129,9 +130,9 @@ export default function SharedAlbumView({
         </div>
       )}
 
-      {/* Vista principal: Mosaico de marcos de cristal biselado */}
+      {/* Vista principal: Collage de fotos con marco Polaroid */}
       {sortMode !== 'moments' && sortedPhotos.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-6 sm:gap-x-6 sm:gap-y-8 pt-3 px-1">
           {sortedPhotos.map((photo, index) => {
             let rankBadge = null;
             if (sortMode === 'likes' && (photo.likes_count || 0) > 0) {
@@ -143,6 +144,7 @@ export default function SharedAlbumView({
               <PhotoGridCard
                 key={photo.id}
                 photo={photo}
+                index={index}
                 isMine={Boolean(guestToken && photo.guest_token === guestToken)}
                 rankBadge={rankBadge}
                 onOpen={() => onOpenPhoto(photo.id, sortedPhotos)}
@@ -159,72 +161,88 @@ export default function SharedAlbumView({
   );
 }
 
-function PhotoGridCard({ photo, isMine = false, rankBadge, onOpen, onToggleLike }) {
+const TILTS = [-3.2, 2.4, -1.6, 3, -2.4, 1.4, -0.8, 2];
+
+function tiltFor(id = '', index = 0) {
+  let hash = index;
+  for (let i = 0; i < id.length; i += 1) {
+    hash = (hash * 31 + id.charCodeAt(i)) | 0;
+  }
+  return TILTS[Math.abs(hash) % TILTS.length];
+}
+
+function PhotoGridCard({ photo, index = 0, isMine = false, rankBadge, onOpen, onToggleLike }) {
+  const tilt = tiltFor(photo.id, index);
+  const style = {
+    '--tilt': `${tilt}deg`,
+    '--tape-tilt': `${tilt > 0 ? -4 : 4}deg`,
+    '--delay': `${Math.min(index, 12) * 55}ms`
+  };
+
   return (
     <article
       onClick={onOpen}
-      className="photo-bevel-frame aspect-[3/4] cursor-pointer group select-none"
+      style={style}
+      className="polaroid polaroid-hover polaroid-enter cursor-pointer select-none"
     >
-      <img
-        src={photo.thumb_url || photo.original_url}
-        alt={photo.caption || 'Recuerdo Solcan Lab'}
-        loading="lazy"
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-      />
+      <span className="polaroid-tape" aria-hidden="true" />
 
-      {(isMine || rankBadge) && (
-        <div className="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-start justify-between gap-1.5 pointer-events-none">
-          {isMine ? (
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full text-[#F8E8B8] backdrop-blur-md bg-black/45 border border-white/25">
-              Tuya
-            </span>
-          ) : (
-            <span />
-          )}
+      <div className="polaroid-photo aspect-square">
+        <img
+          src={photo.thumb_url || photo.original_url}
+          alt={photo.caption || 'Recuerdo Solcan Lab'}
+          loading="lazy"
+          className="w-full h-full object-cover"
+        />
 
-          {rankBadge && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#FFF0BE] to-[#D4A843] text-[#2A0609] border border-white/70 shadow-md">
-              <Crown className="w-3 h-3" />
-              <span>{rankBadge}</span>
-            </span>
-          )}
-        </div>
-      )}
+        {(isMine || rankBadge) && (
+          <div className="absolute top-2 left-2 right-2 z-10 flex items-start justify-between gap-1.5 pointer-events-none">
+            {isMine ? (
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full text-white bg-[#08006D]/70 backdrop-blur-md border border-white/40">
+                Tuya
+              </span>
+            ) : (
+              <span />
+            )}
 
-      {/* Barra inferior esmerilada con Me gusta, Comentarios y Hora */}
-      <div className="absolute inset-x-0 bottom-0 z-10 pt-12 pb-2.5 px-2.5 bg-gradient-to-t from-black/90 via-black/45 to-transparent text-white">
-        {photo.caption && (
-          <p className="text-xs text-stone-100/95 line-clamp-1 mb-1.5 font-medium drop-shadow">
-            {photo.caption}
-          </p>
+            {rankBadge && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#5AD0DF] via-[#7D7ED6] to-[#A81ACA] text-white border border-white/70 shadow-md">
+                <Crown className="w-3 h-3" />
+                <span>{rankBadge}</span>
+              </span>
+            )}
+          </div>
         )}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold">
+      </div>
+
+      {/* Franja inferior del Polaroid: dedicatoria manuscrita, likes y hora */}
+      <div className="px-1 pt-1.5 pb-2">
+        <p className="font-hand text-[19px] sm:text-[21px] leading-tight text-[#08006D] truncate">
+          {photo.caption || 'Gala Solcan 2026'}
+        </p>
+        <div className="flex items-center justify-between gap-2 mt-0.5">
+          <div className="flex items-center gap-2.5 text-[11px] font-bold text-[#08006D]/80">
             <button
               type="button"
               onClick={onToggleLike}
               aria-label="Dar Me gusta"
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full backdrop-blur-md border transition active:scale-90 ${
-                photo.liked_by_me
-                  ? 'bg-red-600/35 border-red-300/50 text-white shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.4)]'
-                  : 'bg-white/12 hover:bg-white/20 border-white/20 border-t-white/40 text-white'
-              }`}
+              className="inline-flex items-center gap-1 transition active:scale-90 hover:text-rose-600"
             >
               <Heart
                 className={`w-3.5 h-3.5 ${
-                  photo.liked_by_me ? 'fill-rose-400 text-rose-400' : 'text-white'
+                  photo.liked_by_me ? 'fill-rose-500 text-rose-500' : 'text-[#08006D]/70'
                 }`}
               />
               <span>{photo.likes_count || 0}</span>
             </button>
 
-            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/35 backdrop-blur-md border border-white/15 text-stone-200">
-              <MessageCircle className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1">
+              <MessageCircle className="w-3.5 h-3.5 text-[#08006D]/70" />
               <span>{photo.comments_count || 0}</span>
             </span>
           </div>
 
-          <span className="text-[11px] text-[#F8E8B8]/90 font-medium truncate drop-shadow">
+          <span className="text-[10px] text-[#7D7ED6] font-semibold truncate">
             {formatTimeShort(photo.taken_at || photo.created_at)}
           </span>
         </div>

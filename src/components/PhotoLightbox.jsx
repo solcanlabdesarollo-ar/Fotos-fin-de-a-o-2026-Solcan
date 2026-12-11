@@ -95,15 +95,15 @@ export default function PhotoLightbox({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#070305]/90 backdrop-blur-2xl text-white flex flex-col justify-between p-3 sm:p-5 animate-pop">
+    <div className="fixed inset-0 z-50 bg-[#040320]/90 backdrop-blur-2xl text-white flex flex-col justify-between p-3 sm:p-5 animate-pop">
       {/* Barra superior en cristal biselado */}
       <div className="flex items-center justify-between gap-2 z-20 max-w-5xl w-full mx-auto">
-        <span className="btn-glass-crystal text-xs sm:text-sm font-bold text-stone-100 px-3.5 py-1.5 rounded-full">
+        <span className="btn-glass-crystal text-xs sm:text-sm font-bold text-slate-100 px-3.5 py-1.5 rounded-full">
           {currentIndex >= 0 ? `${currentIndex + 1} / ${photoList.length}` : '1 / 1'}
         </span>
 
         <span className="badge-glass-gala inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full">
-          <Sparkles className="w-3.5 h-3.5 text-[#F8E8B8] shrink-0" />
+          <Sparkles className="w-3.5 h-3.5 text-[#A9E9F3] shrink-0" />
           <span>Solcan Lab · Gala 2026</span>
         </span>
 
@@ -187,9 +187,9 @@ export default function PhotoLightbox({
             className="flex flex-col items-center gap-1 active:scale-90 transition"
           >
             <span className="btn-glass-gold w-11 h-11 rounded-full flex items-center justify-center">
-              <Download className="w-5 h-5 text-[#F8E8B8]" />
+              <Download className="w-5 h-5 text-[#A9E9F3]" />
             </span>
-            <span className="text-[11px] font-bold text-[#F8E8B8] drop-shadow">
+            <span className="text-[11px] font-bold text-[#A9E9F3] drop-shadow">
               {downloading ? '...' : 'Original'}
             </span>
           </button>
@@ -215,9 +215,9 @@ export default function PhotoLightbox({
           {photo.caption ? (
             <p className="text-sm sm:text-base font-semibold text-white leading-snug">{photo.caption}</p>
           ) : (
-            <p className="text-sm font-semibold text-[#F8E8B8]">Recuerdo de la Fiesta de Fin de Año</p>
+            <p className="text-sm font-semibold text-[#A9E9F3]">Recuerdo de la Fiesta de Fin de Año</p>
           )}
-          <p className="text-[11px] text-stone-300/75">
+          <p className="text-[11px] text-slate-300/75">
             {formatTimeShort(photo.taken_at || photo.created_at)}
             {photo.width > 0 ? ` · ${photo.width}×${photo.height}px` : ''}
             {photo.file_size_bytes > 0 ? ` · ${formatFileSize(photo.file_size_bytes)} (Original)` : ''}
@@ -225,7 +225,7 @@ export default function PhotoLightbox({
         </div>
 
         <div className="btn-glass-gold w-10 h-10 rounded-full flex items-center justify-center shrink-0">
-          <Sparkles className="w-4 h-4 text-[#F8E8B8]" />
+          <Sparkles className="w-4 h-4 text-[#A9E9F3]" />
         </div>
       </div>
 
@@ -234,11 +234,11 @@ export default function PhotoLightbox({
         <div
           className="fixed inset-x-0 bottom-0 z-30 glass-bevel-gold rounded-t-3xl p-4 sm:p-5 max-h-[68vh] flex flex-col max-w-xl mx-auto animate-pop"
           style={{
-            background: 'linear-gradient(160deg, rgba(28, 11, 16, 0.92) 0%, rgba(12, 5, 9, 0.96) 100%)'
+            background: 'linear-gradient(160deg, rgba(14, 10, 70, 0.92) 0%, rgba(6, 4, 36, 0.96) 100%)'
           }}
         >
           <div className="flex items-center justify-between border-b border-white/12 pb-3 mb-3">
-            <h4 className="text-sm font-bold text-[#F8E8B8] tracking-wide">
+            <h4 className="text-sm font-bold text-[#A9E9F3] tracking-wide">
               Comentarios ({photo.comments?.length || 0})
             </h4>
             <button
@@ -252,19 +252,19 @@ export default function PhotoLightbox({
 
           <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3.5">
             {!photo.comments || photo.comments.length === 0 ? (
-              <p className="text-xs text-stone-300/75 text-center py-8">
+              <p className="text-xs text-slate-300/75 text-center py-8">
                 Sé el primero en dejar un mensaje en este recuerdo.
               </p>
             ) : (
               photo.comments.map((c) => (
                 <div key={c.id} className="glass-subpanel rounded-2xl px-3.5 py-2.5 text-xs space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[#F8E8B8]">
+                    <span className="font-semibold text-[#A9E9F3]">
                       Invitado Solcan
                     </span>
-                    <span className="text-stone-400 text-[11px]">{formatTimeShort(c.created_at)}</span>
+                    <span className="text-slate-400 text-[11px]">{formatTimeShort(c.created_at)}</span>
                   </div>
-                  <p className="text-stone-100 leading-relaxed">{c.body}</p>
+                  <p className="text-slate-100 leading-relaxed">{c.body}</p>
                 </div>
               ))
             )}

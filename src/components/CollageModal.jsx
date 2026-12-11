@@ -26,21 +26,21 @@ export default function CollageModal({ photos = [], onClose }) {
 
       // Escenario nocturno de gala: obsidiana + rubí profundo + halo champagne
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      bgGrad.addColorStop(0, '#16070C');
-      bgGrad.addColorStop(0.45, '#2A0911');
-      bgGrad.addColorStop(1, '#0C0407');
+      bgGrad.addColorStop(0, '#05041F');
+      bgGrad.addColorStop(0.45, '#140B4A');
+      bgGrad.addColorStop(1, '#040318');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
       const glowRuby = ctx.createRadialGradient(220, 180, 20, 220, 180, 560);
-      glowRuby.addColorStop(0, 'rgba(200, 22, 29, 0.42)');
-      glowRuby.addColorStop(1, 'rgba(200, 22, 29, 0)');
+      glowRuby.addColorStop(0, 'rgba(90, 208, 223, 0.42)');
+      glowRuby.addColorStop(1, 'rgba(90, 208, 223, 0)');
       ctx.fillStyle = glowRuby;
       ctx.fillRect(0, 0, W, H);
 
       const glowGold = ctx.createRadialGradient(W - 180, 260, 20, W - 180, 260, 520);
-      glowGold.addColorStop(0, 'rgba(212, 168, 67, 0.25)');
-      glowGold.addColorStop(1, 'rgba(212, 168, 67, 0)');
+      glowGold.addColorStop(0, 'rgba(168, 85, 247, 0.25)');
+      glowGold.addColorStop(1, 'rgba(168, 85, 247, 0)');
       ctx.fillStyle = glowGold;
       ctx.fillRect(0, 0, W, H);
 
@@ -52,7 +52,7 @@ export default function CollageModal({ photos = [], onClose }) {
       const glassCardGrad = ctx.createLinearGradient(64, 64, W - 64, H - 64);
       glassCardGrad.addColorStop(0, 'rgba(255, 255, 255, 0.13)');
       glassCardGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.05)');
-      glassCardGrad.addColorStop(1, 'rgba(212, 168, 67, 0.09)');
+      glassCardGrad.addColorStop(1, 'rgba(168, 85, 247, 0.09)');
       ctx.fillStyle = glassCardGrad;
       roundRect(ctx, 64, 64, W - 128, H - 128, 34);
       ctx.fill();
@@ -72,23 +72,23 @@ export default function CollageModal({ photos = [], onClose }) {
 
       // Bisel exterior especular de la placa
       const borderGrad = ctx.createLinearGradient(64, 64, W - 64, H - 64);
-      borderGrad.addColorStop(0, 'rgba(255, 248, 226, 0.75)');
+      borderGrad.addColorStop(0, 'rgba(235, 240, 255, 0.75)');
       borderGrad.addColorStop(0.4, 'rgba(255, 255, 255, 0.18)');
-      borderGrad.addColorStop(1, 'rgba(212, 168, 67, 0.5)');
+      borderGrad.addColorStop(1, 'rgba(168, 85, 247, 0.5)');
       ctx.strokeStyle = borderGrad;
       ctx.lineWidth = 2.5;
       roundRect(ctx, 64, 64, W - 128, H - 128, 34);
       ctx.stroke();
 
       // Filete interior fino dorado
-      ctx.strokeStyle = 'rgba(212, 168, 67, 0.24)';
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.24)';
       ctx.lineWidth = 1.2;
       roundRect(ctx, 82, 82, W - 164, H - 164, 24);
       ctx.stroke();
 
       // Encabezados tipográficos de gala
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#F8E8B8';
+      ctx.fillStyle = '#A9E9F3';
       ctx.font = '700 23px "Plus Jakarta Sans", Inter, sans-serif';
       ctx.fillText('S O L C A N   L A B   ·   R E C U E R D O S   2 0 2 6', W / 2, 152);
 
@@ -100,17 +100,17 @@ export default function CollageModal({ photos = [], onClose }) {
       const bannerW = 680;
       const bannerX = (W - bannerW) / 2;
       const pillGrad = ctx.createLinearGradient(bannerX, 262, bannerX, 318);
-      pillGrad.addColorStop(0, '#C8161D');
-      pillGrad.addColorStop(1, '#7A0B11');
+      pillGrad.addColorStop(0, '#7C3AED');
+      pillGrad.addColorStop(1, '#3B1E9E');
       ctx.fillStyle = pillGrad;
       roundRect(ctx, bannerX, 262, bannerW, 54, 27);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(248, 232, 184, 0.65)';
+      ctx.strokeStyle = 'rgba(169, 233, 243, 0.65)';
       ctx.lineWidth = 1.8;
       roundRect(ctx, bannerX, 262, bannerW, 54, 27);
       ctx.stroke();
 
-      ctx.fillStyle = '#FFF9EC';
+      ctx.fillStyle = '#F4F6FF';
       ctx.font = '700 23px "Plus Jakarta Sans", Inter, sans-serif';
       ctx.fillText('Sábado 12 de diciembre  ·  Nuestro Equipo', W / 2, 297);
 
@@ -123,7 +123,7 @@ export default function CollageModal({ photos = [], onClose }) {
       const gridY = 352;
       const gridW = W - 224;
       const gridH = 924;
-      const gap = 18;
+      const gap = 34;
 
       const validItems = topPhotos
         .map((p, idx) => ({ photo: p, img: loadedImages[idx] }))
@@ -134,45 +134,76 @@ export default function CollageModal({ photos = [], onClose }) {
       slots.forEach((slot, idx) => {
         const item = validItems[idx];
         if (!item) return;
-        drawCoverImage(ctx, item.img, slot.x, slot.y, slot.w, slot.h, 20);
 
-        // Bisel de cristal sobre cada foto
+        // Marco Polaroid blanco con ligera inclinación y sombra
+        const tilt = ((idx % 2 === 0 ? -1 : 1) * (1.2 + (idx % 3) * 0.6) * Math.PI) / 180;
+        const pad = 12;
+        const strip = Math.min(58, Math.max(40, slot.h * 0.14));
+        const cx = slot.x + slot.w / 2;
+        const cy = slot.y + slot.h / 2;
+
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
-        ctx.lineWidth = 1.6;
-        roundRect(ctx, slot.x, slot.y, slot.w, slot.h, 20);
-        ctx.stroke();
+        ctx.translate(cx, cy);
+        ctx.rotate(tilt);
+        ctx.translate(-cx, -cy);
 
-        // Píldora esmerilada con likes y hora
-        ctx.fillStyle = 'rgba(10, 5, 8, 0.68)';
+        ctx.save();
+        ctx.shadowColor = 'rgba(2, 1, 20, 0.6)';
+        ctx.shadowBlur = 26;
+        ctx.shadowOffsetY = 12;
+        ctx.fillStyle = '#FFFFFF';
+        roundRect(ctx, slot.x, slot.y, slot.w, slot.h, 6);
+        ctx.fill();
+        ctx.restore();
+
+        const photoX = slot.x + pad;
+        const photoY = slot.y + pad;
+        const photoW = slot.w - pad * 2;
+        const photoH = slot.h - pad - strip;
+        drawCoverImage(ctx, item.img, photoX, photoY, photoW, photoH, 3);
+
+        // Cinta washi con degradado de marca
+        const tapeW = Math.min(120, slot.w * 0.32);
+        const tapeGrad = ctx.createLinearGradient(cx - tapeW / 2, 0, cx + tapeW / 2, 0);
+        tapeGrad.addColorStop(0, 'rgba(90, 208, 223, 0.7)');
+        tapeGrad.addColorStop(0.5, 'rgba(125, 126, 214, 0.66)');
+        tapeGrad.addColorStop(1, 'rgba(168, 26, 202, 0.62)');
+        ctx.fillStyle = tapeGrad;
+        ctx.fillRect(cx - tapeW / 2, slot.y - 12, tapeW, 26);
+
+        // Texto manuscrito con likes y hora en la franja inferior
         const timeStr = formatTimeShort(item.photo.taken_at || item.photo.created_at);
         const label = timeStr
           ? `♥ ${item.photo.likes_count || 0}  ·  ${timeStr}`
           : `♥ ${item.photo.likes_count || 0}`;
-        ctx.font = '700 19px "Plus Jakarta Sans", Inter, sans-serif';
-        const textW = Math.min(slot.w - 24, ctx.measureText(label).width + 28);
-        roundRect(ctx, slot.x + 12, slot.y + slot.h - 44, textW, 32, 16);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(248, 232, 184, 0.45)';
-        ctx.lineWidth = 1;
-        roundRect(ctx, slot.x + 12, slot.y + slot.h - 44, textW, 32, 16);
-        ctx.stroke();
-
-        ctx.fillStyle = '#FDF2D6';
-        ctx.textAlign = 'left';
-        ctx.fillText(label, slot.x + 26, slot.y + slot.h - 21, textW - 24);
+        ctx.fillStyle = '#08006D';
+        ctx.textAlign = 'center';
+        ctx.font = `600 ${Math.round(strip * 0.5)}px Caveat, "Segoe Print", cursive`;
+        ctx.fillText(label, cx, slot.y + slot.h - strip * 0.32, slot.w - 24);
         ctx.restore();
       });
 
       // Pie institucional Solcan Lab
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#F8E8B8';
+      ctx.fillStyle = '#A9E9F3';
       ctx.font = 'italic 500 31px "Playfair Display", Georgia, serif';
       ctx.fillText('Gracias por hacer brillar este gran año', W / 2, 1344);
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 42px "Plus Jakarta Sans", Inter, sans-serif';
-      ctx.fillText('SOLCAN LAB', W / 2, 1404);
+      const logoImg = await loadImageCrossOrigin('/solcan-logo.png');
+      if (logoImg) {
+        const chipW = 290;
+        const chipH = 84;
+        ctx.fillStyle = '#FFFFFF';
+        roundRect(ctx, W / 2 - chipW / 2, 1362, chipW, chipH, 42);
+        ctx.fill();
+        const logoH = 56;
+        const logoW = (logoImg.naturalWidth / logoImg.naturalHeight) * logoH;
+        ctx.drawImage(logoImg, W / 2 - logoW / 2, 1362 + (chipH - logoH) / 2, logoW, logoH);
+      } else {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 42px "Plus Jakarta Sans", Inter, sans-serif';
+        ctx.fillText('SOLCAN LAB', W / 2, 1404);
+      }
 
       if (!cancelled) {
         setDataUrl(canvas.toDataURL('image/png'));
@@ -197,11 +228,11 @@ export default function CollageModal({ photos = [], onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#060204]/85 backdrop-blur-2xl flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-pop">
+    <div className="fixed inset-0 z-50 bg-[#03021A]/85 backdrop-blur-2xl flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-pop">
       <div className="glass-bevel-gold rounded-3xl max-w-lg w-full p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[#F8E8B8]" />
+            <Sparkles className="w-5 h-5 text-[#A9E9F3]" />
             <h3 className="text-sm sm:text-base font-bold text-white tracking-wide">
               Postal Collage HD · Solcan Lab
             </h3>
@@ -219,7 +250,7 @@ export default function CollageModal({ photos = [], onClose }) {
 
         <div className="glass-subpanel rounded-2xl p-2.5 flex items-center justify-center min-h-[320px]">
           {rendering ? (
-            <p className="text-xs font-semibold text-[#F8E8B8] animate-pulse">
+            <p className="text-xs font-semibold text-[#A9E9F3] animate-pulse">
               Componiendo postal de gala en alta definición...
             </p>
           ) : (

@@ -15,6 +15,7 @@ import UploadView from '../components/UploadView.jsx';
 import BottomNavPill from '../components/BottomNavPill.jsx';
 import PhotoLightbox from '../components/PhotoLightbox.jsx';
 import CollageModal from '../components/CollageModal.jsx';
+import FireworksBackground from '../components/FireworksBackground.jsx';
 
 export default function GuestApp({ onNavigate }) {
   const [guestSession] = useState(() => loadGuestSession());
@@ -114,6 +115,9 @@ export default function GuestApp({ onNavigate }) {
 
   return (
     <div className="gala-shell min-h-screen flex flex-col">
+      {/* Fuegos artificiales de fondo (no bloquean clics ni el contenido) */}
+      <FireworksBackground />
+
       {/* Encabezado de cristal biselado translúcido */}
       <header className="glass-header sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
@@ -122,16 +126,15 @@ export default function GuestApp({ onNavigate }) {
             onClick={() => setActiveTab('gallery')}
             className="flex items-center gap-2.5 text-left group"
           >
-            <span className="badge-glass-gala inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em]">
-              <Sparkles className="w-3.5 h-3.5 text-[#F8E8B8]" />
-              <span>Solcan Lab</span>
+            <span className="logo-chip inline-flex items-center px-3 py-1.5 rounded-full">
+              <img src="/solcan-logo.png" alt="Solcan Lab" className="h-5 sm:h-6 w-auto" />
             </span>
-            <span className="hidden md:inline text-xs text-stone-300/80 font-medium tracking-wide">
+            <span className="hidden md:inline text-xs text-slate-300/80 font-medium tracking-wide">
               Gala Fin de Año 2026
             </span>
           </button>
 
-          <h1 className="font-script italic text-xl sm:text-2xl font-semibold tracking-wide bg-gradient-to-b from-white via-[#FDF3DC] to-[#DFB960] bg-clip-text text-transparent truncate drop-shadow-sm">
+          <h1 className="font-script italic text-xl sm:text-2xl font-semibold tracking-wide bg-gradient-to-b from-white via-[#DDE4FF] to-[#B79BFF] bg-clip-text text-transparent truncate drop-shadow-sm">
             {headerTitle}
           </h1>
 
@@ -142,7 +145,7 @@ export default function GuestApp({ onNavigate }) {
               title="Modo Pantalla en Vivo / Proyector"
               className="btn-glass-crystal hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
             >
-              <Tv className="w-3.5 h-3.5 text-[#F8E8B8]" />
+              <Tv className="w-3.5 h-3.5 text-[#A9E9F3]" />
               <span>Mural TV</span>
             </button>
             <button
@@ -151,7 +154,7 @@ export default function GuestApp({ onNavigate }) {
               title="Panel de Anfitrión y QR Imprimible"
               className="btn-glass-crystal inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
             >
-              <Shield className="w-3.5 h-3.5 text-[#F8E8B8]" />
+              <Shield className="w-3.5 h-3.5 text-[#A9E9F3]" />
               <span className="hidden sm:inline">Anfitrión</span>
             </button>
           </div>
@@ -159,15 +162,15 @@ export default function GuestApp({ onNavigate }) {
       </header>
 
       {/* Contenido principal sin fricción ni formularios de registro */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-5">
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-5">
         {activeTab === 'gallery' && (
           <div className="space-y-4">
             <div className="glass-bevel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-semibold text-stone-100">
+                <p className="text-xs sm:text-sm font-semibold text-slate-100">
                   Fiesta de Fin de Año · Solcan Lab
                 </p>
-                <p className="text-[11px] sm:text-xs text-stone-300/80">
+                <p className="text-[11px] sm:text-xs text-slate-300/80">
                   Sube tus mejores momentos de la noche y vota con ♥
                 </p>
               </div>
@@ -183,12 +186,15 @@ export default function GuestApp({ onNavigate }) {
             </div>
 
             {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pb-24">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-6 sm:gap-x-6 sm:gap-y-8 pt-3 pb-24">
                 {Array.from({ length: 6 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="glass-bevel rounded-[22px] animate-pulse aspect-[3/4]"
-                  />
+                    className="polaroid animate-pulse pb-12"
+                    style={{ '--tilt': `${idx % 2 === 0 ? -2 : 2}deg` }}
+                  >
+                    <div className="polaroid-photo aspect-square" />
+                  </div>
                 ))}
               </div>
             ) : (

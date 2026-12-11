@@ -57,66 +57,6 @@ const TENT_THEMES = [
     wideInset: 'inset-y-[16.5%] inset-x-[10.5%]',
     squareInset: 'inset-y-[16.5%] inset-x-[10.5%]',
     hasCornerBow: false
-  },
-  {
-    id: 'fireworks',
-    name: 'Fuegos & Luces',
-    badge: 'FIESTA DE FIN DE AÑO 2026',
-    wideBg: '/posada-frame-fireworks.jpg',
-    squareBg: '/posada-frame-fireworks.jpg',
-    wideInset: 'inset-y-[15%] inset-x-[11%]',
-    squareInset: 'inset-y-[15%] inset-x-[11%]',
-    hasCornerBow: false
-  },
-  {
-    id: 'ornaments',
-    name: 'Esferas & Copos',
-    badge: 'POSADA · FIN DE AÑO 2026',
-    wideBg: '/posada-frame-ornaments.jpg',
-    squareBg: '/posada-frame-ornaments.jpg',
-    wideInset: 'inset-y-[18%] inset-x-[13%]',
-    squareInset: 'inset-y-[18%] inset-x-[13%]',
-    hasCornerBow: false
-  },
-  {
-    id: 'garland',
-    name: 'Luces & Cristal',
-    badge: 'POSADA · FIN DE AÑO 2026',
-    wideBg: '/posada-frame-garland.jpg',
-    squareBg: '/posada-frame-garland.jpg',
-    wideInset: 'inset-y-[18%] inset-x-[15%]',
-    squareInset: 'inset-y-[18%] inset-x-[15%]',
-    hasCornerBow: false
-  },
-  {
-    id: 'disco',
-    name: 'Noche Disco & Plata',
-    badge: 'FIESTA DE FIN DE AÑO 2026',
-    wideBg: '/posada-frame-disco.jpg',
-    squareBg: '/posada-frame-disco.jpg',
-    wideInset: 'inset-y-[18%] inset-x-[14.5%]',
-    squareInset: 'inset-y-[18%] inset-x-[14.5%]',
-    hasCornerBow: false
-  },
-  {
-    id: 'confetti',
-    name: 'Brindis & Confeti',
-    badge: 'FIESTA DE FIN DE AÑO 2026',
-    wideBg: '/posada-frame-confetti.jpg',
-    squareBg: '/posada-frame-confetti.jpg',
-    wideInset: 'inset-y-[17.5%] inset-x-[15.5%]',
-    squareInset: 'inset-y-[17.5%] inset-x-[15.5%]',
-    hasCornerBow: false
-  },
-  {
-    id: 'polar',
-    name: 'Cristal Polar & Perlas',
-    badge: 'POSADA · FIN DE AÑO 2026',
-    wideBg: '/posada-frame-polar.jpg',
-    squareBg: '/posada-frame-polar.jpg',
-    wideInset: 'inset-y-[18%] inset-x-[13.5%]',
-    squareInset: 'inset-y-[18%] inset-x-[13.5%]',
-    hasCornerBow: false
   }
 ];
 

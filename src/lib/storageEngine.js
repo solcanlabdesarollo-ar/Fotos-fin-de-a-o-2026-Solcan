@@ -1,12 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { generateSafeUuid } from './guestSession.js';
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '')
-  .trim()
+const PROD_FALLBACK_URL = import.meta.env.PROD ? 'https://rkygoefmkdxkenlbueac.supabase.co' : '';
+const PROD_FALLBACK_KEY = import.meta.env.PROD ? 'sb_publishable_8IOO8brQn8rAASRJCYjmZA_orvmuYI-' : '';
+
+const SUPABASE_URL = ((import.meta.env.VITE_SUPABASE_URL || '').trim() || PROD_FALLBACK_URL)
   .replace(/^['"]+|['"]+$/g, '')
   .replace(/\/+$/, '');
-const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '')
-  .trim()
+const SUPABASE_ANON_KEY = ((import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim() || PROD_FALLBACK_KEY)
   .replace(/^['"]+|['"]+$/g, '');
 const BUCKET_NAME = 'fiesta-fotos';
 

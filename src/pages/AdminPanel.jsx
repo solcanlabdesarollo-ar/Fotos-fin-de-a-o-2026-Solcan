@@ -49,24 +49,44 @@ const TENT_THEMES = [
     hasCornerBow: false
   },
   {
-    id: 'poinsettia',
-    name: 'Nochebuenas Gala',
+    id: 'garland',
+    name: 'Luces & Cristal',
     badge: 'POSADA · FIN DE AÑO 2026',
-    wideBg: '/posada-frame-poinsettia.jpg',
-    squareBg: '/posada-frame-poinsettia.jpg',
-    wideInset: 'inset-y-[18%] inset-x-[11%]',
-    squareInset: 'inset-y-[18%] inset-x-[11%]',
+    wideBg: '/posada-frame-garland.jpg',
+    squareBg: '/posada-frame-garland.jpg',
+    wideInset: 'inset-y-[18%] inset-x-[15%]',
+    squareInset: 'inset-y-[18%] inset-x-[15%]',
     hasCornerBow: false
   },
   {
-    id: 'pine',
-    name: 'Pino & Moño',
+    id: 'disco',
+    name: 'Noche Disco & Plata',
+    badge: 'FIESTA DE FIN DE AÑO 2026',
+    wideBg: '/posada-frame-disco.jpg',
+    squareBg: '/posada-frame-disco.jpg',
+    wideInset: 'inset-y-[18%] inset-x-[14.5%]',
+    squareInset: 'inset-y-[18%] inset-x-[14.5%]',
+    hasCornerBow: false
+  },
+  {
+    id: 'confetti',
+    name: 'Brindis & Confeti',
+    badge: 'FIESTA DE FIN DE AÑO 2026',
+    wideBg: '/posada-frame-confetti.jpg',
+    squareBg: '/posada-frame-confetti.jpg',
+    wideInset: 'inset-y-[17.5%] inset-x-[15.5%]',
+    squareInset: 'inset-y-[17.5%] inset-x-[15.5%]',
+    hasCornerBow: false
+  },
+  {
+    id: 'polar',
+    name: 'Cristal Polar & Perlas',
     badge: 'POSADA · FIN DE AÑO 2026',
-    wideBg: '/posada-frame-wide.jpg',
-    squareBg: '/posada-frame-square.jpg',
-    wideInset: 'inset-y-[16%] left-[18.5%] right-[19%]',
-    squareInset: 'top-[20.5%] bottom-[19.5%] left-[12.5%] right-[12.5%]',
-    hasCornerBow: true
+    wideBg: '/posada-frame-polar.jpg',
+    squareBg: '/posada-frame-polar.jpg',
+    wideInset: 'inset-y-[18%] inset-x-[13.5%]',
+    squareInset: 'inset-y-[18%] inset-x-[13.5%]',
+    hasCornerBow: false
   }
 ];
 
@@ -316,7 +336,7 @@ export default function AdminPanel({ onNavigate }) {
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
                   Elige el diseño de Posada / Fin de Año:
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {TENT_THEMES.map((theme) => {
                     const selected = theme.id === activeTheme.id;
                     return (

@@ -27,6 +27,49 @@ import CollageModal from '../components/CollageModal.jsx';
 
 const ADMIN_AUTH_KEY = 'solcan_fiesta_admin_unlocked';
 
+const TENT_THEMES = [
+  {
+    id: 'fireworks',
+    name: 'Fuegos & Luces',
+    badge: 'FIESTA DE FIN DE AÑO 2026',
+    wideBg: '/posada-frame-fireworks.jpg',
+    squareBg: '/posada-frame-fireworks.jpg',
+    wideInset: 'inset-y-[15%] inset-x-[11%]',
+    squareInset: 'inset-y-[15%] inset-x-[11%]',
+    hasCornerBow: false
+  },
+  {
+    id: 'ornaments',
+    name: 'Esferas & Copos',
+    badge: 'POSADA · FIN DE AÑO 2026',
+    wideBg: '/posada-frame-ornaments.jpg',
+    squareBg: '/posada-frame-ornaments.jpg',
+    wideInset: 'inset-y-[18%] inset-x-[13%]',
+    squareInset: 'inset-y-[18%] inset-x-[13%]',
+    hasCornerBow: false
+  },
+  {
+    id: 'poinsettia',
+    name: 'Nochebuenas Gala',
+    badge: 'POSADA · FIN DE AÑO 2026',
+    wideBg: '/posada-frame-poinsettia.jpg',
+    squareBg: '/posada-frame-poinsettia.jpg',
+    wideInset: 'inset-y-[18%] inset-x-[11%]',
+    squareInset: 'inset-y-[18%] inset-x-[11%]',
+    hasCornerBow: false
+  },
+  {
+    id: 'pine',
+    name: 'Pino & Moño',
+    badge: 'POSADA · FIN DE AÑO 2026',
+    wideBg: '/posada-frame-wide.jpg',
+    squareBg: '/posada-frame-square.jpg',
+    wideInset: 'inset-y-[16%] left-[18.5%] right-[19%]',
+    squareInset: 'top-[20.5%] bottom-[19.5%] left-[12.5%] right-[12.5%]',
+    hasCornerBow: true
+  }
+];
+
 export default function AdminPanel({ onNavigate }) {
   const [unlocked, setUnlocked] = useState(() => {
     try {
@@ -41,7 +84,10 @@ export default function AdminPanel({ onNavigate }) {
   const [tab, setTab] = useState('qr'); // 'qr' | 'moderation'
   const [targetUrl, setTargetUrl] = useState(() => window.location.origin);
   const [tentLayout, setTentLayout] = useState('single'); // 'single' (1 grande Carta) | 'double' (2 medianos Carta)
+  const [tentThemeId, setTentThemeId] = useState('fireworks');
   const [qrSvgUrl, setQrSvgUrl] = useState('');
+
+  const activeTheme = TENT_THEMES.find((t) => t.id === tentThemeId) || TENT_THEMES[0];
 
   const [photos, setPhotos] = useState([]);
   const [showCollage, setShowCollage] = useState(false);
@@ -265,6 +311,41 @@ export default function AdminPanel({ onNavigate }) {
                 </button>
               </div>
 
+              {/* Selector visual de 4 diseños de Posada / Fin de Año Solcan Lab */}
+              <div className="space-y-2 pt-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9E9F3]/85">
+                  Elige el diseño de Posada / Fin de Año:
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {TENT_THEMES.map((theme) => {
+                    const selected = theme.id === activeTheme.id;
+                    return (
+                      <button
+                        key={theme.id}
+                        type="button"
+                        onClick={() => setTentThemeId(theme.id)}
+                        className={`group rounded-2xl p-1.5 text-left transition-all border ${
+                          selected
+                            ? 'bg-white/15 border-[#5AD0DF] shadow-[0_0_20px_-4px_rgba(90,208,223,0.55)]'
+                            : 'bg-white/[0.04] border-white/15 hover:bg-white/10'
+                        }`}
+                      >
+                        <div className="aspect-[16/9] w-full rounded-xl overflow-hidden bg-[#08006D] mb-1.5">
+                          <img
+                            src={theme.wideBg}
+                            alt={theme.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        </div>
+                        <p className="text-xs font-bold text-white text-center truncate px-1">
+                          {theme.name}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <p className="text-xs text-slate-300/85 leading-relaxed">
                 <strong className="text-[#A9E9F3]">Armado en opalina Carta (8.5&quot; × 11&quot;):</strong> La mitad superior viene invertida a 180° a propósito para que, al doblar por la línea central punteada, el código QR quede derecho <strong>de lado a lado</strong>. Dobla las dos pestañas hacia adentro y pégalas en la base. Al imprimir elige <em>Tamaño: Carta · Escala: 100% · Gráficos de fondo activados</em>.
               </p>
@@ -287,7 +368,7 @@ export default function AdminPanel({ onNavigate }) {
                       className="w-full h-full rotate-180"
                       style={{ transform: 'rotate(180deg)' }}
                     >
-                      <TentFaceWide qrSvgUrl={qrSvgUrl} />
+                      <TentFaceWide qrSvgUrl={qrSvgUrl} theme={activeTheme} />
                     </div>
                   </div>
 
@@ -304,7 +385,7 @@ export default function AdminPanel({ onNavigate }) {
                   {/* Cara frontal (37% · derecha) */}
                   <div className="h-[37%] py-1.5 flex">
                     <div className="w-full h-full">
-                      <TentFaceWide qrSvgUrl={qrSvgUrl} />
+                      <TentFaceWide qrSvgUrl={qrSvgUrl} theme={activeTheme} />
                     </div>
                   </div>
 
@@ -339,7 +420,7 @@ export default function AdminPanel({ onNavigate }) {
                           className="w-full h-full rotate-180"
                           style={{ transform: 'rotate(180deg)' }}
                         >
-                          <TentFaceSquare qrSvgUrl={qrSvgUrl} />
+                          <TentFaceSquare qrSvgUrl={qrSvgUrl} theme={activeTheme} />
                         </div>
                       </div>
 
@@ -353,7 +434,7 @@ export default function AdminPanel({ onNavigate }) {
                       {/* Cara frontal */}
                       <div className="h-[37%] py-1.5 flex">
                         <div className="w-full h-full">
-                          <TentFaceSquare qrSvgUrl={qrSvgUrl} />
+                          <TentFaceSquare qrSvgUrl={qrSvgUrl} theme={activeTheme} />
                         </div>
                       </div>
 
@@ -509,28 +590,27 @@ export default function AdminPanel({ onNavigate }) {
 }
 
 
-function TentFaceWide({ qrSvgUrl }) {
+function TentFaceWide({ qrSvgUrl, theme }) {
   return (
     <div className="relative w-full h-full rounded-lg overflow-hidden bg-[#08006D]">
-      {/* Contorno navideño de posada con ramas de pino y lazo Solcan Lab */}
       <img
-        src="/posada-frame-wide.jpg"
+        src={theme.wideBg}
         alt=""
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-fill select-none pointer-events-none"
       />
 
-      {/* Contenido limpio dentro de la tarjeta blanca central (sin tapar el pino ni el lazo) */}
-      <div className="absolute inset-y-[16%] left-[18.5%] right-[19%] flex items-center justify-between gap-3 px-3 py-1.5">
-        {/* Columna izquierda: Logo Solcan Lab, listón de posada y mensaje */}
+      {/* Contenido limpio dentro de la tarjeta blanca central */}
+      <div className={`absolute ${theme.wideInset} flex items-center justify-between gap-4 px-4 py-2`}>
+        {/* Columna izquierda: Logo Solcan Lab, listón y mensaje */}
         <div className="flex-1 flex flex-col justify-between h-full py-0.5 text-left min-w-0">
           <div className="space-y-1.5">
-            <img src="/solcan-logo.png" alt="Solcan Lab" className="h-7 sm:h-9 print:h-[11mm] w-auto object-contain" />
+            <img src="/solcan-logo.png" alt="Solcan Lab" className="h-8 sm:h-10 print:h-[12mm] w-auto object-contain" />
             <div
               className="inline-block px-2.5 py-0.5 rounded-full text-[8px] sm:text-[9px] print:text-[8.5pt] font-extrabold tracking-[0.16em] uppercase text-white shadow-sm"
               style={{ background: 'linear-gradient(90deg, #08006D 0%, #6D3FD8 60%, #A81ACA 100%)' }}
             >
-              POSADA · FIN DE AÑO 2026
+              {theme.badge}
             </div>
           </div>
 
@@ -538,7 +618,7 @@ function TentFaceWide({ qrSvgUrl }) {
             <h2 className="font-script italic text-2xl sm:text-3xl print:text-[24pt] font-bold text-[#08006D] leading-tight">
               Captura la fiesta
             </h2>
-            <p className="text-[10px] sm:text-xs print:text-[9.5pt] text-slate-700 leading-snug max-w-[230px]">
+            <p className="text-[10px] sm:text-xs print:text-[9.5pt] text-slate-700 leading-snug max-w-[240px]">
               Escanea el QR con tu cámara y sube tus fotos al instante al álbum en vivo.
             </p>
           </div>
@@ -548,14 +628,22 @@ function TentFaceWide({ qrSvgUrl }) {
           </p>
         </div>
 
-        {/* Columna derecha: Código QR despejado debajo del lazo superior derecho */}
-        <div className="h-full flex flex-col items-center justify-end pb-0.5 pr-2 sm:pr-4 shrink-0">
+        {/* Columna derecha: Código QR de alto contraste */}
+        <div
+          className={`h-full flex flex-col items-center shrink-0 ${
+            theme.hasCornerBow ? 'justify-end pb-0.5 pr-2 sm:pr-4' : 'justify-center'
+          }`}
+        >
           <div className="p-1.5 rounded-xl bg-white border-2 border-[#08006D] shadow-sm">
             {qrSvgUrl && (
               <img
                 src={qrSvgUrl}
                 alt="Código QR Álbum Solcan Lab"
-                className="w-24 h-24 sm:w-36 sm:h-36 print:w-[44mm] print:h-[44mm] object-contain"
+                className={
+                  theme.hasCornerBow
+                    ? 'w-24 h-24 sm:w-36 sm:h-36 print:w-[44mm] print:h-[44mm] object-contain'
+                    : 'w-28 h-28 sm:w-40 sm:h-40 print:w-[48mm] print:h-[48mm] object-contain'
+                }
               />
             )}
           </div>
@@ -568,20 +656,19 @@ function TentFaceWide({ qrSvgUrl }) {
   );
 }
 
-function TentFaceSquare({ qrSvgUrl }) {
+function TentFaceSquare({ qrSvgUrl, theme }) {
   return (
     <div className="relative w-full h-full rounded-lg overflow-hidden bg-[#08006D]">
-      {/* Contorno cuadrado de posada con ramas de pino y lazo Solcan Lab */}
       <img
-        src="/posada-frame-square.jpg"
+        src={theme.squareBg}
         alt=""
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-fill select-none pointer-events-none"
       />
 
       {/* Contenido limpio dentro de la tarjeta blanca central */}
-      <div className="absolute top-[20.5%] bottom-[19.5%] left-[12.5%] right-[12.5%] flex flex-col items-center justify-between px-2 py-1 text-center">
-        <div className="w-full flex items-center justify-start">
+      <div className={`absolute ${theme.squareInset} flex flex-col items-center justify-between px-2 py-1 text-center`}>
+        <div className={`w-full flex items-center ${theme.hasCornerBow ? 'justify-start' : 'justify-center'}`}>
           <img src="/solcan-logo.png" alt="Solcan Lab" className="h-5 sm:h-6 print:h-[8mm] w-auto object-contain" />
         </div>
 

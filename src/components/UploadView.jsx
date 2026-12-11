@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Camera, UploadCloud, X, CheckCircle2, Sparkles, Film, Loader2 } from 'lucide-react';
+import { Camera, ImagePlus, UploadCloud, X, CheckCircle2, Sparkles, Film, Loader2 } from 'lucide-react';
 import { preparePhotoWithoutQualityLoss, formatFileSize } from '../lib/imagePipeline.js';
 import { generateSafeUuid } from '../lib/guestSession.js';
 
@@ -10,6 +10,7 @@ export default function UploadView({
   onGoGallery
 }) {
   const cameraInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
 
   const [stagedItems, setStagedItems] = useState([]);
   const [preparing, setPreparing] = useState(false);
@@ -136,7 +137,7 @@ export default function UploadView({
               onClick={() => setStep('select')}
               className="btn-glass-crystal w-full py-2.5 rounded-2xl text-xs font-semibold"
             >
-              Tomar otra fotografía (disponibles: {newRemaining})
+              Subir más fotografías (disponibles: {newRemaining})
             </button>
           )}
         </div>
@@ -151,6 +152,14 @@ export default function UploadView({
         type="file"
         accept="image/*"
         capture="environment"
+        onChange={handleFilesSelected}
+        className="hidden"
+      />
+      <input
+        ref={galleryInputRef}
+        type="file"
+        accept="image/*"
+        multiple
         onChange={handleFilesSelected}
         className="hidden"
       />
@@ -193,26 +202,38 @@ export default function UploadView({
           </div>
         </div>
 
-        {/* Acción principal: Abrir Cámara con indicador discreto al cargar captura */}
+        {/* Acciones principales: Abrir Cámara y Elegir de Galería */}
         {remainingQuota > 0 ? (
-          <button
-            type="button"
-            disabled={slotsLeftForStaging <= 0 || preparing || isUploading}
-            onClick={() => cameraInputRef.current?.click()}
-            className="btn-glass-crimson w-full py-4 px-5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 disabled:opacity-55"
-          >
-            {preparing ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin text-[#A9E9F3]" />
-                <span>Cargando captura...</span>
-              </>
-            ) : (
-              <>
-                <Camera className="w-5 h-5" />
-                <span>Abrir Cámara</span>
-              </>
-            )}
-          </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              disabled={slotsLeftForStaging <= 0 || preparing || isUploading}
+              onClick={() => cameraInputRef.current?.click()}
+              className="btn-glass-crimson py-4 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2.5 disabled:opacity-55"
+            >
+              {preparing ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-[#A9E9F3]" />
+                  <span>Cargando...</span>
+                </>
+              ) : (
+                <>
+                  <Camera className="w-5 h-5" />
+                  <span>Abrir Cámara</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              disabled={slotsLeftForStaging <= 0 || preparing || isUploading}
+              onClick={() => galleryInputRef.current?.click()}
+              className="btn-glass-gold py-4 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2.5 disabled:opacity-55"
+            >
+              <ImagePlus className="w-5 h-5 text-[#A9E9F3]" />
+              <span>Elegir de Galería</span>
+            </button>
+          </div>
         ) : (
           <div className="glass-subpanel rounded-2xl p-4 text-xs sm:text-sm text-[#A9E9F3] text-center">
             Ya completaste tus {maxQuota} fotografías activas. Si deseas reemplazar alguna, ábrela en el <strong>Álbum</strong> y elimínala.
@@ -235,10 +256,10 @@ export default function UploadView({
               {slotsLeftForStaging > 0 && !isUploading && (
                 <button
                   type="button"
-                  onClick={() => cameraInputRef.current?.click()}
+                  onClick={() => galleryInputRef.current?.click()}
                   className="text-xs font-bold text-[#A9E9F3] hover:underline"
                 >
-                  + Tomar otra foto
+                  + Agregar más
                 </button>
               )}
             </div>

@@ -281,9 +281,12 @@ export default function AdminPanel({ onNavigate }) {
                     </span>
                   </div>
 
-                  {/* Cara posterior (37% · rotada 180° para quedar derecha al doblar en triángulo) */}
-                  <div className="h-[37%] py-2 flex">
-                    <div className="w-full h-full rotate-180">
+                  {/* Cara posterior (37% · invertida 180° para quedar derecha al doblar en vertical) */}
+                  <div className="h-[37%] py-1.5 flex">
+                    <div
+                      className="w-full h-full rotate-180"
+                      style={{ transform: 'rotate(180deg)' }}
+                    >
                       <TentFaceWide qrSvgUrl={qrSvgUrl} />
                     </div>
                   </div>
@@ -299,7 +302,7 @@ export default function AdminPanel({ onNavigate }) {
                   </div>
 
                   {/* Cara frontal (37% · derecha) */}
-                  <div className="h-[37%] py-2 flex">
+                  <div className="h-[37%] py-1.5 flex">
                     <div className="w-full h-full">
                       <TentFaceWide qrSvgUrl={qrSvgUrl} />
                     </div>
@@ -330,9 +333,12 @@ export default function AdminPanel({ onNavigate }) {
                         </span>
                       </div>
 
-                      {/* Cara posterior (180°) */}
+                      {/* Cara posterior (180° invertida para doblar en vertical) */}
                       <div className="h-[37%] py-1.5 flex">
-                        <div className="w-full h-full rotate-180">
+                        <div
+                          className="w-full h-full rotate-180"
+                          style={{ transform: 'rotate(180deg)' }}
+                        >
                           <TentFaceSquare qrSvgUrl={qrSvgUrl} />
                         </div>
                       </div>
@@ -505,51 +511,56 @@ export default function AdminPanel({ onNavigate }) {
 
 function TentFaceWide({ qrSvgUrl }) {
   return (
-    <div className="w-full h-full bg-white rounded-xl border-[2.5px] border-[#08006D] overflow-hidden flex flex-col">
-      <div
-        className="h-2 w-full shrink-0"
-        style={{ background: 'linear-gradient(90deg, #5AD0DF 0%, #7D7ED6 50%, #A81ACA 100%)' }}
+    <div className="relative w-full h-full rounded-lg overflow-hidden bg-[#08006D]">
+      {/* Contorno navideño de posada con ramas de pino y lazo Solcan Lab */}
+      <img
+        src="/posada-frame-wide.jpg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-fill select-none pointer-events-none"
       />
-      <div className="flex-1 flex items-center justify-between gap-5 px-6 py-4">
-        {/* Columna izquierda: Identidad Solcan Lab y llamada a la acción */}
-        <div className="flex-1 flex flex-col justify-between h-full py-1 text-left">
-          <div className="space-y-2">
-            <img src="/solcan-logo.png" alt="Solcan Lab" className="h-11 w-auto object-contain" />
+
+      {/* Contenido limpio dentro de la tarjeta blanca central (sin tapar el pino ni el lazo) */}
+      <div className="absolute inset-y-[16%] left-[18.5%] right-[19%] flex items-center justify-between gap-3 px-3 py-1.5">
+        {/* Columna izquierda: Logo Solcan Lab, listón de posada y mensaje */}
+        <div className="flex-1 flex flex-col justify-between h-full py-0.5 text-left min-w-0">
+          <div className="space-y-1.5">
+            <img src="/solcan-logo.png" alt="Solcan Lab" className="h-7 sm:h-9 print:h-[11mm] w-auto object-contain" />
             <div
-              className="inline-block px-3 py-0.5 rounded-full text-[10px] font-extrabold tracking-[0.18em] uppercase text-white"
-              style={{ background: 'linear-gradient(90deg, #08006D 0%, #6D3FD8 100%)' }}
+              className="inline-block px-2.5 py-0.5 rounded-full text-[8px] sm:text-[9px] print:text-[8.5pt] font-extrabold tracking-[0.16em] uppercase text-white shadow-sm"
+              style={{ background: 'linear-gradient(90deg, #08006D 0%, #6D3FD8 60%, #A81ACA 100%)' }}
             >
-              FIESTA DE FIN DE AÑO 2026
+              POSADA · FIN DE AÑO 2026
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <h2 className="font-script italic text-3xl sm:text-4xl font-bold text-[#08006D] leading-tight">
+          <div className="space-y-1">
+            <h2 className="font-script italic text-2xl sm:text-3xl print:text-[24pt] font-bold text-[#08006D] leading-tight">
               Captura la fiesta
             </h2>
-            <p className="text-xs sm:text-[13px] text-slate-700 leading-snug max-w-xs">
-              Escanea el código QR con tu cámara y sube tus fotografías al instante al álbum en vivo.
+            <p className="text-[10px] sm:text-xs print:text-[9.5pt] text-slate-700 leading-snug max-w-[230px]">
+              Escanea el QR con tu cámara y sube tus fotos al instante al álbum en vivo.
             </p>
           </div>
 
-          <p className="text-[11px] font-bold text-[#6D3FD8] tracking-wide">
-            ♥ Vota por tus fotos favoritas durante la velada
+          <p className="text-[9px] sm:text-[10px] print:text-[8.5pt] font-bold text-[#6D3FD8]">
+            ♥ Vota por tus favoritas · Sábado 12 de dic.
           </p>
         </div>
 
-        {/* Columna derecha: Código QR grande de alto contraste */}
-        <div className="h-full flex flex-col items-center justify-center shrink-0">
-          <div className="p-2.5 rounded-2xl bg-white border-2 border-[#08006D] shadow-sm">
+        {/* Columna derecha: Código QR despejado debajo del lazo superior derecho */}
+        <div className="h-full flex flex-col items-center justify-end pb-0.5 pr-2 sm:pr-4 shrink-0">
+          <div className="p-1.5 rounded-xl bg-white border-2 border-[#08006D] shadow-sm">
             {qrSvgUrl && (
               <img
                 src={qrSvgUrl}
                 alt="Código QR Álbum Solcan Lab"
-                className="w-40 h-40 sm:w-48 sm:h-48 print:w-[58mm] print:h-[58mm] object-contain"
+                className="w-24 h-24 sm:w-36 sm:h-36 print:w-[44mm] print:h-[44mm] object-contain"
               />
             )}
           </div>
-          <span className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#08006D]">
-            ESCANEA CON TU CÁMARA
+          <span className="mt-1 text-[8px] sm:text-[9px] print:text-[7.5pt] font-extrabold uppercase tracking-[0.18em] text-[#08006D]">
+            ESCANEA AQUÍ
           </span>
         </div>
       </div>
@@ -559,44 +570,46 @@ function TentFaceWide({ qrSvgUrl }) {
 
 function TentFaceSquare({ qrSvgUrl }) {
   return (
-    <div className="w-full h-full bg-white rounded-xl border-[2.5px] border-[#08006D] overflow-hidden flex flex-col">
-      <div
-        className="h-1.5 w-full shrink-0"
-        style={{ background: 'linear-gradient(90deg, #5AD0DF 0%, #7D7ED6 50%, #A81ACA 100%)' }}
+    <div className="relative w-full h-full rounded-lg overflow-hidden bg-[#08006D]">
+      {/* Contorno cuadrado de posada con ramas de pino y lazo Solcan Lab */}
+      <img
+        src="/posada-frame-square.jpg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-fill select-none pointer-events-none"
       />
-      <div className="flex-1 flex flex-col items-center justify-between px-3 py-2.5 text-center">
-        <div className="w-full flex items-center justify-between gap-2">
-          <img src="/solcan-logo.png" alt="Solcan Lab" className="h-7 w-auto object-contain" />
+
+      {/* Contenido limpio dentro de la tarjeta blanca central */}
+      <div className="absolute top-[20.5%] bottom-[19.5%] left-[12.5%] right-[12.5%] flex flex-col items-center justify-between px-2 py-1 text-center">
+        <div className="w-full flex items-center justify-start">
+          <img src="/solcan-logo.png" alt="Solcan Lab" className="h-5 sm:h-6 print:h-[8mm] w-auto object-contain" />
+        </div>
+
+        <div className="space-y-0.5">
+          <h2 className="font-script italic text-lg sm:text-xl print:text-[15pt] font-bold text-[#08006D] leading-none">
+            Captura la fiesta
+          </h2>
           <span
-            className="px-2 py-0.5 rounded-full text-[9px] font-extrabold tracking-widest text-white"
+            className="inline-block px-2 py-0.5 rounded-full text-[7px] sm:text-[8px] print:text-[6.5pt] font-extrabold tracking-widest uppercase text-white"
             style={{ background: 'linear-gradient(90deg, #08006D, #A81ACA)' }}
           >
-            2026
+            POSADA 2026
           </span>
         </div>
 
-        <h2 className="font-script italic text-xl sm:text-2xl font-bold text-[#08006D] leading-none">
-          Captura la fiesta
-        </h2>
-
-        <div className="p-1.5 rounded-xl bg-white border-2 border-[#08006D]">
+        <div className="p-1 rounded-lg bg-white border-[1.5px] border-[#08006D]">
           {qrSvgUrl && (
             <img
               src={qrSvgUrl}
               alt="Código QR Álbum Solcan Lab"
-              className="w-32 h-32 sm:w-36 sm:h-36 print:w-[44mm] print:h-[44mm] object-contain"
+              className="w-20 h-20 sm:w-28 sm:h-28 print:w-[34mm] print:h-[34mm] object-contain"
             />
           )}
         </div>
 
-        <div className="space-y-0.5">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#08006D]">
-            ESCANEA CON TU CÁMARA
-          </p>
-          <p className="text-[9px] font-semibold text-[#6D3FD8]">
-            Sube tus fotos y vota ♥ · Álbum en vivo
-          </p>
-        </div>
+        <p className="text-[8px] sm:text-[9px] print:text-[7pt] font-extrabold uppercase tracking-[0.12em] text-[#08006D]">
+          ESCANEA · ÁLBUM EN VIVO ♥
+        </p>
       </div>
     </div>
   );
